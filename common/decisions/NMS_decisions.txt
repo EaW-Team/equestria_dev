@@ -1137,6 +1137,198 @@ NMS_psalms_cat = {
 	}
 }
 
+NMS_offensives_cat = {
+		NMS_military_offensive_ongoing = {
+
+		icon = hol_draw_up_staff_plans
+
+		allowed = {
+			original_tag = NMS
+		}
+
+		fire_only_once = yes
+
+		days_mission_timeout = 30
+
+		is_good = no
+
+		activation = {
+			always = no
+		}
+
+		cancel_trigger = {
+			hidden_trigger = {
+				has_war = no
+			}
+		}
+
+		cancel_effect = {
+			#log = "Mission cancelled"
+			hidden_effect = {
+				NMS_clean_military_offensive_effect = yes
+			}
+		}
+
+		visible = {
+			has_country_flag = NMS_order_227_flag
+			has_war = yes
+			has_country_flag = NMS_military_offensive_in_progress_flag
+		}
+
+		available = { #Conditions to succeed in the offensive
+			custom_trigger_tooltip = {
+				tooltip = NMS_military_offensive_ongoing_trigger_tt
+				all_of_scopes = {
+					array = NMS_military_offensive_states
+					is_controlled_by = ROOT
+				}
+			}
+		}
+
+		timeout_effect = { #FAIL
+			#log = "Var = [?NMS_offensive_main_objective.GetName] // Array = [?NMS_military_offensive_states^0.GetName]" #Debug
+			if = {
+				limit = {
+					#var:SOV.NMS_military_offensive_states^0 = {
+					var:NMS_offensive_main_objective = {
+						is_controlled_by = ROOT
+					}
+				}
+				custom_effect_tooltip = NMS_military_offensive_ongoing_holding_main_objective_tt
+			}
+			else = {
+				custom_effect_tooltip = NMS_military_offensive_ongoing_not_holding_main_objective_tt
+				hidden_effect = {
+					add_war_support = -0.1
+					add_political_power = -75
+				}
+			}
+
+			custom_effect_tooltip = NMS_military_offensive_ongoing_failing_main_objective_tt
+			effect_tooltip = {
+				add_war_support = -0.1
+				add_political_power = -75
+			}
+
+			NMS_clean_military_offensive_effect = yes
+		}
+
+		complete_effect = { #SUCCESS
+			NMS_clean_military_offensive_effect = yes
+
+			add_war_support = 0.1
+			add_political_power = 50
+		}
+	}
+
+	NMS_military_offensive = {
+		priority = 30
+
+		icon = GFX_decision_generic_operation
+
+		ai_will_do = {
+			base = 0.5
+		}
+
+		state_target = yes
+
+		target_trigger = {
+			FROM = {
+				NMS_is_military_offensive_main_objective = yes
+			}
+		}
+
+		target_root_trigger = {
+			has_war = yes
+			has_country_flag = NMS_order_227_flag
+		}
+
+		on_map_mode = map_and_decisions_view
+
+		allowed = {
+			original_tag = NMS
+		}
+
+		available = {
+			NOT = { has_country_flag = NMS_military_offensive_in_progress_flag }
+			command_power > 49
+		}
+
+		visible = {
+			 FROM = {
+			 	controller = {
+			 		has_war_with = ROOT
+			 	}
+			 	any_neighbor_state = {
+			 		is_controlled_by = ROOT
+			 	}
+			 }
+		}
+
+		cancel_if_not_visible = yes
+
+		cancel_effect = {
+			#log = "Preparations cancelled"
+			hidden_effect = {
+				NMS_clean_military_offensive_effect = yes
+			}
+		}
+
+		ai_hint_pp_cost = 15
+		custom_cost_trigger = {
+			command_power > 49
+			has_political_power > 14
+		}
+		custom_cost_text = decision_cost_CP_50_pp_15
+
+		days_remove = 14
+
+		modifier = {
+			command_power_gain_mult = -0.5
+		}
+
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -50
+				add_political_power = -15
+			}
+			set_country_flag = NMS_military_offensive_in_progress_flag
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = NMS_military_offensive_scope_tt
+			custom_effect_tooltip = NMS_military_offensive_current_scope_main_objective_tt
+			effect_tooltip = {
+				FROM = { #RZHEV
+					custom_effect_tooltip = NMS_military_offensive_current_scope_negihbors_tt
+					every_neighbor_state = { #NEIGHBOR STATES
+						limit = {
+							controller = { has_war_with = ROOT }
+						}
+					}
+				}
+			}
+
+			hidden_effect = {
+				set_variable = { NMS_offensive_main_objective = FROM } #This variable exists because trying to scope to the element 0 of an array causes an error :D (!)
+				FROM = {
+					ROOT = { add_to_array = { NMS_military_offensive_states = PREV } }
+					every_neighbor_state = { #NEIGHBOR STATES
+						limit = {
+							controller = { has_war_with = ROOT }
+						}
+						ROOT = { add_to_array = { NMS_military_offensive_states = PREV } }
+					}
+				}
+				NMS_set_military_offensive_effect = yes
+
+				activate_mission = NMS_military_offensive_ongoing
+			}
+			custom_effect_tooltip = NMS_military_offensive_activate_decision_tt
+		}
+	}
+}
+
 prospect_for_resources = {
     NLR_mechaise_foal_mountains = {
 		icon = generic_operation
