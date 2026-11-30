@@ -1094,7 +1094,6 @@ country_event = { # Meeting with Arwyn
 		name = rumare_second_act.9.a
 		set_temp_variable = { character_var = LAK_arwyn_alister }
 		LAK_unlock_unit_leader = yes
-		LAK_BRD_focus_activity_cd_effect = yes
 		set_variable = { LAK_BRD_subtree_var = 1 }
 		add_to_array = { LAK_BRD_subtree_array = token:LAK_BRD_subtree_diverse_in_nature }
 		add_to_array = { LAK_BRD_subtree_array = token:LAK_BRD_subtree_social_programme }
@@ -1250,20 +1249,20 @@ country_event = { # BRD acts on their own
 	
 	option = {
 		name = rumare_second_act.14.a
-		meta_effect = {
-			text = {
-				activate_shine_on_focus = [FOCUS]
-			}
-			FOCUS = "[?LAK_BRD_subtree_array^LAK_BRD_focus_selection_var.GetTokenKey]"
-		}
 		hidden_effect = {
+			meta_effect = {
+				text = {
+					activate_shine_on_focus = [FOCUS]
+				}
+				FOCUS = "[?LAK_BRD_subtree_array^LAK_BRD_focus_selection_var.GetTokenKey]"
+			}
 			country_event = {
 				id = rumare_misc.5
-				days = 90
+				days = 60
 			}
 		}
 		custom_effect_tooltip = rumare_second_act_14_a_tt
-		set_country_flag = { flag = LAK_BRD_focus_completion_flag days = 90 value = 1 }
+		set_country_flag = { flag = LAK_BRD_focus_completion_flag days = 60 value = 1 }
 	}
 }
 
@@ -1392,6 +1391,8 @@ country_event = { # FROM has recognised us
 	
 	option = {
 		name = rumare_second_act.20.a
+		add_stability = 0.01
+		add_political_power = 20
 		diplomatic_relation = {
 			country = FROM
 			relation = non_aggression_pact
@@ -1432,7 +1433,8 @@ country_event = { # How do we re-establish relationships with BOI?
 		}
 		BOI = { country_event = { id = rumare_second_act.23 days = 1 } }
 		custom_effect_tooltip = if_they_accept
-		set_variable = { LAK_BOI_negotiations_proposal = 1 }
+		set_temp_variable = { temp_proposal = 1 }
+		set_variable = { LAK_BOI_negotiations_proposal = temp_proposal }
 		effect_tooltip = { LAK_BOI_negotiations_effect = yes }
 	}
 	option = { # Suggest non-agression pact
@@ -1442,7 +1444,8 @@ country_event = { # How do we re-establish relationships with BOI?
 		}
 		BOI = { country_event = { id = rumare_second_act.23 days = 1 } }
 		custom_effect_tooltip = if_they_accept
-		set_variable = { LAK_BOI_negotiations_proposal = 2 }
+		set_temp_variable = { temp_proposal = 2 }
+		set_variable = { LAK_BOI_negotiations_proposal = temp_proposal }
 		effect_tooltip = { LAK_BOI_negotiations_effect = yes }
 	}
 	option = { # Suggest population exchange
@@ -1452,7 +1455,8 @@ country_event = { # How do we re-establish relationships with BOI?
 		}
 		BOI = { country_event = { id = rumare_second_act.23 days = 1 } }
 		custom_effect_tooltip = if_they_accept
-		set_variable = { LAK_BOI_negotiations_proposal = 3 }
+		set_temp_variable = { temp_proposal = 3 }
+		set_variable = { LAK_BOI_negotiations_proposal = temp_proposal }
 		effect_tooltip = { LAK_BOI_negotiations_effect = yes }
 	}
 	option = { # Leave negotiations
@@ -1583,6 +1587,64 @@ country_event = { # Arwyn proposes help with intelligence
 		add_stability = 0.05
 		add_to_variable = { LAK_radical_var = 4 tooltip = LAK_radicals_tt }
 		add_to_variable = { LAK_moderate_var = 4 tooltip = LAK_moderates_tt }
+	}
+}
+
+country_event = { # Arwyn proposes a military game
+	id = rumare_second_act.29
+	immediate = {log = "[GetDateText]: [Root.GetName]: event rumare_second_act.29"}
+	title = rumare_second_act.29.t
+	desc = rumare_second_act.29.d
+	
+	picture = GFX_event_medieval_village
+	is_triggered_only = yes
+	fire_only_once = yes
+	
+	option = { # Sure, why not
+		name = rumare_second_act.28.a
+		country_event = { id = rumare_second_act.30 days = 3 }
+	}
+}
+
+country_event = { # BRD military games result
+	id = rumare_second_act.30
+	immediate = {log = "[GetDateText]: [Root.GetName]: event rumare_second_act.30"}
+	title = rumare_second_act.30.t
+	desc = rumare_second_act.30.d
+	
+	picture = GFX_event_medieval_village
+	is_triggered_only = yes
+	fire_only_once = yes
+	
+	option = { # We'll stick to our doctrine
+		name = rumare_second_act.30.a
+		add_mastery = {
+			amount = 50
+			folder = land
+		}
+	}
+	option = { # Their strategy is good
+		name = rumare_second_act.30.b
+		check_army_mastery_level = yes
+		set_sub_doctrine = last_stand
+		if = {
+			limit = {
+				has_subdoctrine_in_track = operations
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = LAK_save_mastery_on_switch_tt
+			hidden_effect = {
+				meta_effect = {
+					text = {
+						add_mastery = {
+							amount = [TEMPMASTERY]
+							track = operations
+						}
+					}
+					TEMPMASTERY = "[?doctrine_mastery_array^3]"
+				}
+			}
+		}
 	}
 }
 
@@ -1781,7 +1843,8 @@ country_event = { # BRD activity - bad
 
 	option = {
 		name = rumare_factions.11.a
-		add_political_power = -10
+		add_stability = -0.02
+		add_war_support = -0.02
 	}
 }
 
@@ -1797,8 +1860,8 @@ country_event = { # BRD activity - very bad
 	option = {
 		name = rumare_factions.12.a
 		LAK_remove_BRD_satisfaction = yes
-		add_stability = -0.02
-		add_war_support = -0.02
+		add_stability = -0.04
+		add_war_support = -0.04
 		add_political_power = -20
 	}
 }
@@ -2244,7 +2307,7 @@ country_event = { # Zahid Meeting - Arwyn
 	}
 }
 
-country_event = { # Zahid Generic Meeting
+country_event = { # Zahid Meetings End
 	id = rumare_zahid.10
 	immediate = {log = "[GetDateText]: [Root.GetName]: event rumare_zahid.10"}
 	title = rumare_zahid.10.t
@@ -2254,7 +2317,16 @@ country_event = { # Zahid Generic Meeting
 
 	option = {
 		name = rumare_zahid.10.a
-		LAK_zahid_effect = yes
+		LAK_zahid_zaragoz = {
+			remove_trait = {
+				slot = political_advisor
+				trait = LAK_zahid_zaragoz_advisor_trait
+			}
+			add_trait = {
+				slot = political_advisor
+				trait = LAK_zahid_zaragoz_advisor_trait_improved
+			}
+		}
 	}
 }
 
