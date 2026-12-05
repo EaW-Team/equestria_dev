@@ -3418,6 +3418,7 @@ shared_focus = {
 		add_ideas = LAK_BRD_economy_law_idea
 		set_variable = { LAK_BRD_economy_law_dm_consumer_goods_expected_value = 0.3 tooltip = consumer_goods_expected_value_tt }
 		set_variable = { LAK_BRD_economy_law_dm_civilian_intel_to_others = 40 tooltip = civilian_intel_to_others_tt }
+		set_variable = { LAK_BRD_economy_law_dm_production_factory_max_efficiency_factor = -0.1 tooltip = production_factory_max_efficiency_factor_tt }
 		set_country_flag = economic_laws_blocked
 		set_country_flag = trade_laws_blocked
 		clear_array = LAK_BRD_modifiers_array
@@ -4069,12 +4070,16 @@ shared_focus = {
                 }
                 display_individual_scopes = yes
                 eaw_clear_alert_imminent_declaration_of_war_THIS = yes
-				set_temp_variable = { call_subject_var = 1 }
-                ROOT_immediate_war_declare_on_THIS = yes
+                ROOT = {
+					create_wargoal = {
+						target = PREV
+						type = annex_everything
+					}
+				}
                 add_THIS_to_target_array = yes
             }
         }
-		custom_effect_tooltip = LAK_declare_war_on_tt
+		custom_effect_tooltip = LAK_wargoals_on_tt
         display_target_array_tt = yes
     }
 }
@@ -4099,14 +4104,14 @@ shared_focus = {
 		}
 		add_to_variable = {
 			LAK_army_dm_max_planning = {
-				value = -0.1
+				value = -0.2
 				subtract = LAK_army_dm_max_planning
 			}
 			tooltip = max_planning_tt
 		}
 		add_to_variable = {
 			LAK_army_dm_army_org_factor = {
-				value = -0.1
+				value = -0.2
 				subtract = LAK_army_dm_army_org_factor
 			}
 			tooltip = army_org_factor_tt
@@ -4115,17 +4120,17 @@ shared_focus = {
 		hidden_effect = {
 			remove_dynamic_modifier = { modifier = LAK_army_dm }
 			add_dynamic_modifier = { modifier = LAK_BRD_army_dm }
+			if = {
+				limit = {
+					LAK_arwyn_alister = { is_field_marshal = no }
+				}
+				custom_effect_tooltip = generic_skip_one_line_tt
+				LAK_arwyn_alister = { promote_leader = yes }
+			}
 		}
 		custom_effect_tooltip = generic_skip_one_line_tt
 		custom_effect_tooltip = available_theorist
 		show_ideas_tooltip = LAK_council_of_theorists
-		if = {
-			limit = {
-				LAK_arwyn_alister = { is_field_marshal = no }
-			}
-			custom_effect_tooltip = generic_skip_one_line_tt
-			LAK_arwyn_alister = { promote_leader = yes }
-		}
 	}
 }
 
@@ -4141,12 +4146,6 @@ shared_focus = {
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_doctrine_focus"
 		custom_effect_tooltip = LAK_BRD_doctrine_focus_tt
-		custom_effect_tooltip = generic_skip_one_line_tt
-		add_doctrine_cost_reduction = {
-			cost_reduction = 1
-			uses = 2
-			category = land_doctrine
-		}
 	}
 }
 
@@ -4183,33 +4182,11 @@ shared_focus = {
 	available = {
 		has_any_grand_doctrine = land
 	}
-	bypass = {
-		has_doctrine = last_stand
-	}
 	prerequisite = { focus = LAK_BRD_doctrine_focus }
 	relative_position_id = LAK_BRD_doctrine_focus
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_guerilla_focus"
-		check_army_mastery_level = yes
-		set_sub_doctrine = last_stand
-		if = {
-			limit = {
-				has_subdoctrine_in_track = operations
-			}
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = LAK_save_mastery_on_switch_tt
-			hidden_effect = {
-				meta_effect = {
-					text = {
-						add_mastery = {
-							amount = [TEMPMASTERY]
-							track = operations
-						}
-					}
-					TEMPMASTERY = "[?doctrine_mastery_array^3]"
-				}
-			}
-		}
+		country_event = rumare_BRD.16
 	}
 }
 
@@ -4244,9 +4221,7 @@ shared_focus = {
 	relative_position_id = LAK_BRD_the_god_of_modern_war
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_frontline_commissar"
-		custom_effect_tooltip = { IDEA = LAK_BRD_army_dm localization_key = modify_idea_tt }
-		add_to_variable = { LAK_army_dm_army_org_factor = 0.05 tooltip = army_org_factor_tt }
-		add_to_variable = { LAK_army_dm_planning_speed = 0.05 tooltip = planning_speed_factor_tt }
+		country_event = rumare_BRD.18
 	}
 }
 
@@ -4264,8 +4239,8 @@ shared_focus = {
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_central_military_planning"
 		custom_effect_tooltip = { IDEA = LAK_BRD_army_dm localization_key = modify_idea_tt }
-		add_to_variable = { LAK_army_dm_max_planning = 0.15 tooltip = max_planning_tt }
-		add_to_variable = { LAK_army_dm_planning_speed = -0.25 tooltip = planning_speed_factor_tt }
+		add_to_variable = { LAK_army_dm_max_planning = 0.4 tooltip = max_planning_tt }
+		add_to_variable = { LAK_army_dm_planning_speed = -0.5 tooltip = planning_speed_factor_tt }
 	}
 }
 
@@ -4282,9 +4257,10 @@ shared_focus = {
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_decentralized_command_system"
 		custom_effect_tooltip = { IDEA = LAK_BRD_army_dm localization_key = modify_idea_tt }
-		add_to_variable = { LAK_army_dm_max_planning = -0.05 tooltip = max_planning_tt }
-		add_to_variable = { LAK_army_dm_planning_speed = 0.1 tooltip = planning_speed_factor_tt }
+		add_to_variable = { LAK_army_dm_max_planning = -0.1 tooltip = max_planning_tt }
+		add_to_variable = { LAK_army_dm_planning_speed = 0.2 tooltip = planning_speed_factor_tt }
 		add_to_variable = { LAK_army_dm_casualty_trickleback = 0.05 tooltip = casualty_trickleback_tt }
+		add_to_variable = { LAK_army_dm_experience_loss_factor = -0.05 tooltip = experience_loss_factor_tt }
 	}
 }
 
@@ -4353,6 +4329,9 @@ shared_focus = {
 	y = 1
 	cost = 5.8
 	ai_will_do = { factor = 100 }
+	available = {
+		has_any_grand_doctrine = land
+	}
 	prerequisite = {
 		focus = LAK_BRD_work_inside
 		focus = LAK_BRD_work_outside
@@ -4360,11 +4339,7 @@ shared_focus = {
 	relative_position_id = LAK_BRD_work_outside
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_special_operation_forces"
-		specforce_track1_mastery_doctrine_50 = yes
-		specforce_track2_mastery_doctrine_50 = yes
-		custom_effect_tooltip = generic_skip_one_line_tt
-		custom_effect_tooltip = { IDEA = LAK_BRD_army_dm localization_key = modify_idea_tt }
-		add_to_variable = { LAK_army_dm_special_forces_cap = 0.1 tooltip = special_forces_cap_tt }
+		country_event = rumare_BRD.17
 	}
 }
 
@@ -4399,13 +4374,19 @@ shared_focus = {
 	relative_position_id = LAK_BRD_special_operation_forces
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_magic_rifles"
+		add_ideas = LAK_BRD_magical_weaponry_focus_idea
+		custom_effect_tooltip = generic_skip_one_line_tt
+		set_technology = { JER_magical_artillery_tech = 1 popup = no }
+		custom_effect_tooltip = tech_effect|JER_magical_artillery_tech
+		custom_effect_tooltip = generic_skip_one_line_tt
 		add_tech_bonus = {
 			name = infantry_weapons_bonus
-			ahead_reduction = 2
-			bonus = 1.0
-			uses = 1
+			bonus = 1
+			uses = 2
 			technology = magical_weapons
 			technology = magical_weapons1
+			technology = magical_weapons2
+			technology = magical_weapons3
 		}
 	}
 }
@@ -4425,11 +4406,10 @@ shared_focus = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_regular_rifles"
 		add_tech_bonus = {
 			name = infantry_weapons_bonus
-			bonus = 1.0
+			ahead_reduction = 2
+			bonus = 1
 			uses = 2
-			technology = improved_infantry_weapons
-			technology = improved_infantry_weapons_2
-			technology = advanced_infantry_weapons
+			category = infantry_weapons
 		}
 	}
 }
@@ -4855,7 +4835,12 @@ shared_focus = {
 		}
 		add_resource = {
 			type = steel
-			amount = 6
+			amount = 8
+			state = 389
+		}
+		add_resource = {
+			type = crystal
+			amount = 8
 			state = 389
 		}
 	}
@@ -5030,7 +5015,6 @@ shared_focus = {
 	relative_position_id = LAK_BRD_no_cost_too_great
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus LAK_BRD_as_the_leaves_fall"
-		country_event = rumare_BRD.67
 	}
 }
 
