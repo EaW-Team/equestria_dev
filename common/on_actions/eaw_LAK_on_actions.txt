@@ -337,65 +337,7 @@ on_actions = {
 						ruling_only = yes
 					}
 				}
-				if = {
-					limit = {
-						check_variable = { LAK_BRD_overcap > 0 }
-					}
-					find_highest_in_array = {
-						array = LAK_BRD_modifiers_array
-						index = temp_index
-					}
-					set_variable = {
-						LAK_BRD_modifiers_array^temp_index = {
-							value = LAK_BRD_modifiers_array^temp_index
-							subtract = {
-								value = LAK_BRD_overcap
-								divide = 100
-							}
-						}
-					}
-					set_variable = { LAK_BRD_modifiers_temp_array^temp_index = LAK_BRD_modifiers_array^temp_index }
-				}
-				every_controlled_state = {
-					limit = {
-						NOT = { is_core_of = ROOT }
-					}
-					add_to_temp_variable = {
-						temp_population = {
-							value = state_population_k
-							divide = 1000
-						}
-					}
-				}
-				set_variable = {
-					LAK_BRD_modifiers_gain_speed = {
-						value = 0.015
-						subtract = {
-							value = temp_population
-							subtract = 0.5
-							round = yes
-							multiply = 0.0005
-						}
-						clamp = {
-							min = 0.001
-							max = 0.015
-						}
-					}
-				}
-				for_loop_effect = {
-					end = LAK_BRD_modifiers_temp_array^num
-					if = {
-						limit = {
-							check_variable = { LAK_BRD_modifiers_temp_array^v > LAK_BRD_modifiers_array^v }
-						}
-						add_to_variable = { LAK_BRD_modifiers_array^v = LAK_BRD_modifiers_gain_speed }
-						clamp_variable = {
-							var = LAK_BRD_modifiers_array^v
-							max = LAK_BRD_modifiers_temp_array^v
-						}
-					}
-				}
-				LAK_calculate_BRD_modifiers = yes
+				LAK_BRD_recalculate_modifiers = yes
 			}
 		}
 	}
@@ -463,35 +405,12 @@ on_actions = {
 						ruling_only = yes
 					}
 				}
+				LAK_calculate_BRD_modifiers = yes
 				if = { # bonus for doctrine mastery if any of enemies have more mastery than you
 					limit = {
 						has_completed_focus = LAK_BRD_doctrine_focus
 					}
 					check_army_mastery_level = yes
-					for_each_scope_loop = {
-						array = LAK_BRD_enemies_array
-						check_army_mastery_level = yes
-						if = {
-							limit = {
-								any_of = {
-									array = doctrine_mastery_array
-									check_variable = { var = v value = ROOT.doctrine_mastery_array^i compare = greater_than_or_equals }
-								}
-							}
-							for_loop_effect = {
-								start = 0
-								end = 4
-								if = {
-									limit = {
-										check_variable = { var = doctrine_mastery_array^v value = ROOT.doctrine_mastery_array^v compare = greater_than_or_equals }
-									}
-									add_to_temp_variable = { temp_country_has_better_doctrine^v = 1 }
-									log = "[THIS.GetName] has track [?v|Y0] better: [?doctrine_mastery_array^v] > [?ROOT.doctrine_mastery_array^v]"
-								}
-							}
-						}
-						clear_array = doctrine_mastery_array
-					}
 					if = {
 						limit = {
 							has_subdoctrine_in_track = infantry
@@ -554,30 +473,6 @@ on_actions = {
 					}
 					clear_array = doctrine_mastery_array
 				}
-				if = { # 25% monthly chance to would enemy's general
-					limit = {
-						has_war = yes
-						has_completed_focus = LAK_BRD_work_outside
-					}
-					random = {
-						chance = 25
-						random_enemy_country = {
-							limit = {
-								is_neighbor_of_ROOT_or_ally = yes
-							}
-							random_unit_leader = {
-								limit = {
-									is_leading_army = yes
-									NOT = { has_trait = wounded }
-								}
-								add_timed_unit_leader_trait = {
-									trait = wounded
-									days = 90
-								}
-							}
-						}
-					}
-				}
 				if = { # BRD coring
 					limit = {
 						has_completed_focus = LAK_BRD_proclaim_our_intentions
@@ -586,11 +481,28 @@ on_actions = {
 					every_controlled_state = {
 						limit = {
 							NOT = { is_core_of = ROOT }
-							is_claimed_by = ROOT
-							compliance > 40
+							compliance > 60
+							is_in_array = { global.asia_states = THIS }
 						}
 						add_core_of = ROOT
 						remove_claim_by = ROOT
+						add_dynamic_modifier = {
+							modifier = LAK_BRD_partial_integration_dm
+							days = 365
+						}
+						ROOT = {
+							if = {
+								limit = { is_ai = no }
+								add_to_array = { eaw_successfully_integrated_states = PREV }
+							}
+						}
+					}
+					if = {
+						limit = {
+							check_variable = { eaw_successfully_integrated_states^num > 0 }
+							is_ai = no
+						}
+						show_successful_integration_popup = yes
 					}
 				}
 			}

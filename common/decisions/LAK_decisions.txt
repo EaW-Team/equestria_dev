@@ -559,47 +559,90 @@ foreign_politics = {
 	}
 }
 LAK_BRD_foreign_policy_dec_cat = {
-	LAK_BRD_attack_dec = {
+	LAK_BRD_attack_evi_dec = {
 		icon = griffon
-		target_root_trigger = {
-			NOT = { has_completed_focus = LAK_BRD_no_compromise }
-		}
-		target_trigger = {
-			FROM = {
-				any_owned_state = { is_claimed_by = ROOT }
-				NOT = {
-					has_war_with = ROOT
-					is_ally_with = ROOT
-				}
-			}
-			NOT = { has_wargoal_against = FROM }
+		visible = {
+			has_country_flag = LAK_BRD_decided_to_attack_evi
 		}
 		available = {
-			FROM = { is_neighbor_of_ROOT_or_ally = yes }
+			
+		}
+		fire_only_once = yes
+		days_remove = 60
+		ai_will_do = {
+			factor = 240
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_attack_evi_dec complete_effect"
+			every_other_country = {
+				limit = {
+					exists_outside_sphere_of_influence = yes
+					is_country_main_culture_evi_valley = yes
+				}
+				eaw_alert_send_imminent_declaration_of_war_THIS = yes
+			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_attack_evi_dec remove_effect"
+			hidden_effect = {
+				every_other_country = {
+					limit = {
+						exists_outside_sphere_of_influence = yes
+						is_country_main_culture_evi_valley = yes
+					}
+					display_individual_scopes = yes
+					eaw_clear_alert_imminent_declaration_of_war_THIS = yes
+					ROOT = {
+						create_wargoal = {
+							target = PREV
+							type = annex_everything
+						}
+					}
+					add_THIS_to_target_array = yes
+				}
+			}
+			custom_effect_tooltip = LAK_wargoals_on_tt
+			display_target_array_tt = yes
+			clr_country_flag = LAK_BRD_decided_to_attack_evi
+		}
+	}
+	LAK_BRD_return_to_evi_question_dec = {
+		icon = griffon
+		visible = {
+			has_country_flag = LAK_BRD_postponed_evi_question
+		}
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 240
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_return_to_evi_question_dec complete_effect"
+			country_event = rumare_BRD.19
+		}
+	}
+	LAK_BRD_test_dec = {
+		icon = griffon
+		state_target = yes
+		target_root_trigger = {
+			has_war = yes
+		}
+		target_trigger = {
+			has_war_with = FROM.OWNER
+			FROM = { is_capital = yes }
 		}
 		fire_only_once = no
+		on_map_mode = map_and_decisions_view
 		days_remove = 30
 		ai_will_do = {
 			factor = 240
 		}
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_attack_dec target: [From.GetName]"
-			eaw_alert_send_imminent_declaration_of_war_FROM = yes
+			
 		}
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_attack_dec remove_effect"
-			declare_war_on = {
-				target = FROM
-				type = annex_everything
-			}
-			every_subject_country = {
-				add_to_war = {
-					targeted_alliance = ROOT
-					enemy = FROM
-					hostility_reason = asked_to_join
-				}
-			}
-			eaw_clear_alert_imminent_declaration_of_war_FROM = yes
+			
 		}
 	}
 }
@@ -608,10 +651,24 @@ LAK_BRD_domestic_policy_dec_cat = {
 		icon = griffon
 		available = {
 			any_controlled_state = { NOT = { is_core_of = ROOT } }
+			if = {
+				limit = {
+					has_country_flag = LAK_BRD_reshuffle_population_flag
+				}
+				custom_trigger_tooltip = {
+					tooltip = {
+						localization_key = LAK_BRD_decisions_1_tt
+						FLAG = "[?LAK_BRD_reshuffle_population_flag:days_left]"
+					}
+					NOT = { has_country_flag = LAK_BRD_reshuffle_population_flag }
+				}
+			}
+			else = {
+				custom_trigger_tooltip = { tooltip = LAK_BRD_decisions_2_tt }
+			}
 		}
 		cost = 30
 		days_remove = 90
-		days_re_enable = 180
 		modifier = {
 			stability_factor = -0.05
 			consumer_goods_factor = 0.2
@@ -626,23 +683,41 @@ LAK_BRD_domestic_policy_dec_cat = {
 				limit = {
 					NOT = { is_core_of = ROOT }
 				}
-				add_resistance = -6
-				add_compliance = 4
+				add_resistance = -10
+				add_compliance = 5
 			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision LAK_negotiations_with_BOI_dec remove_effect"
+			set_country_flag = { flag = LAK_BRD_reshuffle_population_flag days = 120 value = 1 }
 		}
 	}
 	LAK_BRD_harmony_propaganda_dec = {
 		icon = griffon
 		available = {
 			has_completed_focus = LAK_BRD_our_new_identity
-			has_stability < 0.9
+			has_stability < 1
+			if = {
+				limit = {
+					has_country_flag = LAK_BRD_harmony_propaganda_flag
+				}
+				custom_trigger_tooltip = {
+					tooltip = {
+						localization_key = LAK_BRD_decisions_1_tt
+						FLAG = "[?LAK_BRD_harmony_propaganda_flag:days_left]"
+					}
+					NOT = { has_country_flag = LAK_BRD_harmony_propaganda_flag }
+				}
+			}
+			else = {
+				custom_trigger_tooltip = { tooltip = LAK_BRD_decisions_2_tt }
+			}
 		}
 		cost = 30
 		days_remove = 60
-		days_re_enable = 120
 		modifier = {
 			stability_weekly = 0.005
-			democratic_drift = 0.5
+			democratic_drift = 0.25
 			consumer_goods_factor = 0.2
 		}
 		ai_will_do = {
@@ -651,16 +726,34 @@ LAK_BRD_domestic_policy_dec_cat = {
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_harmony_propaganda_dec complete_effect"
 		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_harmony_propaganda_dec remove_effect"
+			set_country_flag = { flag = LAK_BRD_harmony_propaganda_flag days = 120 value = 1 }
+		}
 	}
 	LAK_BRD_against_tyrants_dec = {
 		icon = griffon
 		available = {
 			has_completed_focus = LAK_BRD_our_new_identity
-			has_war_support < 0.9
+			has_war_support < 1
+			if = {
+				limit = {
+					has_country_flag = LAK_BRD_against_tyrants_flag
+				}
+				custom_trigger_tooltip = {
+					tooltip = {
+						localization_key = LAK_BRD_decisions_1_tt
+						FLAG = "[?LAK_BRD_against_tyrants_flag:days_left]"
+					}
+					NOT = { has_country_flag = LAK_BRD_against_tyrants_flag }
+				}
+			}
+			else = {
+				custom_trigger_tooltip = { tooltip = LAK_BRD_decisions_2_tt }
+			}
 		}
 		cost = 30
 		days_remove = 60
-		days_re_enable = 120
 		modifier = {
 			war_support_weekly = 0.005
 			weekly_manpower = 500
@@ -671,6 +764,10 @@ LAK_BRD_domestic_policy_dec_cat = {
 		}
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_against_tyrants_dec complete_effect"
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision LAK_BRD_against_tyrants_dec remove_effect"
+			set_country_flag = { flag = LAK_BRD_against_tyrants_flag days = 120 value = 1 }
 		}
 	}
 	LAK_BRD_root_of_the_evil_dec = {
