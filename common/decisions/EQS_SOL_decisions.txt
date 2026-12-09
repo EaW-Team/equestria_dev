@@ -69,6 +69,224 @@ SOL_debug_category = {
 			set_country_flag = SOL_imperial_improvement_unlocked
 		}
 	}
+SOL_EQC_invasion_category = {
+	SOL_ask_nicely = {
+		fire_only_once = yes
+		visible = {
+			any_country = {
+				has_war_with = EQC
+				is_griffon_continent_griffon_country = yes
+			}
+		}
+		cost = 25
+		days_remove = 7
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision remove SOL_ask_nicely"
+			event_target:EQC_war_aggressor = { #Should only be one country at this point; can change to add an on_action and make it an event target instead
+				country_event = solarempirediplomacy.100
+			}
+			if = {
+				limit = {
+					EQC = {
+						NOT = { is_subject_of = ROOT }
+					}
+				}
+				custom_effect_tooltip = SOL_reproach_EQC_tt #Unlock A Second Offer
+			}
+		}
+		ai_will_do = {
+			factor = 100
+		}
+	}
+	SOL_countdown_to_zero = {
+		activation = {
+			event_target:EQC_war_aggressor = {
+				has_country_flag = SOL_warned_by_daybreaker
+			}
+		}
+		available = {
+			if = { #Possibly change to surrender progress
+				limit = {
+					event_target:EQC_war_aggressor = {
+						tag = GRD
+					}
+				}
+				controls_state = 442
+				controls_state = 380
+				OR = {
+					controls_state = 389
+					controls_state = 485
+				}
+			}
+			else_if = {
+				limit = {
+					event_target:EQC_war_aggressor = {
+						tag = WNG
+					}
+				}
+				controls_state = 370
+				controls_state = 515
+			}
+		}
+		selectable_mission = yes
+		days_mission_timeout = 500 #Adjustable
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SOL_countdown_to_zero"
+			event_target:EQC_war_aggressor = {
+				white_peace = ROOT
+				white_peace = EQC
+			}
+			#Consider imposing some minor sanctions in some way
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission timeout SOL_countdown_to_zero"
+			if = {
+				limit = {
+					EQC = {
+						is_subject_of = ROOT
+					}
+				}
+				set_autonomy = {
+					target = EQC
+					autonomous_state = autonomy_free
+				}
+			}
+			if = {
+				limit = {
+					EQC = {
+						is_in_faction_with = ROOT
+					}
+				}
+				remove_from_faction = EQC
+			}
+			event_target:EQC_war_aggressor = {
+				white_peace = ROOT
+			}
+			custom_effect_tooltip = SOL_enemy_will_yoink_EQC_tt #War will rage on
+		}
+	}
+	EQC_countdown_to_zero = {
+		activation = {
+			if = {
+				limit = {
+					is_subject = no
+					NOT = { is_in_faction_with = EQS }
+				}
+				event_target:EQC_war_aggressor = {
+					has_war_with = ROOT
+				}
+			}
+			else = {
+				limit = {
+					OR = {
+						is_subject_of = ROOT
+						is_in_faction_with = ROOT
+					}
+				}
+				event_target:EQC_war_aggressor = {
+					has_country_flag = SOL_warned_by_daybreaker
+				}
+			}
+		}
+		available = {
+			if = {
+				limit = {
+					is_subject_of = EQS
+				}
+				custom_effect_tooltip = SOL_display_purposes_only_tt
+				if = { #Will be the same check as SOL
+					limit = {
+						event_target:EQC_war_aggressor = {
+							tag = GRD
+						}
+					}
+					controls_state = 442
+					controls_state = 380
+					OR = {
+						controls_state = 389
+						controls_state = 485
+					}
+				}
+				else_if = {
+					limit = {
+						event_target:EQC_war_aggressor = {
+							tag = WNG
+						}
+					}
+					controls_state = 370
+					controls_state = 515
+				}
+			}
+			else = {
+				custom_effect_tooltip = SOL_survive_tt
+			}
+			hidden_trigger = {
+				always = no
+			}
+		}
+		selectable_mission = yes
+		days_mission_timeout = 500
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission EQC_countdown_to_zero"
+			if = {
+				limit = {
+					OR = {
+						is_subject_of = EQS
+						is_in_faction_with = EQS
+					}
+				}
+				custom_effect_tooltip = SOL_display_purposes_only_tt
+				event_target:EQC_war_aggressor = {
+					white_peace = ROOT
+					white_peace = EQS
+				}
+			}
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission timeout EQC_countdown_to_zero"
+			if = {
+				limit = {
+					OR = {
+						is_subject_of = EQS
+						is_in_faction_with = EQS
+					}
+				}
+				custom_effect_tooltip = SOL_display_purposes_only_tt
+				effect_tooltip = {
+					if = {
+						limit = {
+							EQC = {
+								is_subject_of = EQS
+							}
+						}
+						set_autonomy = {
+							target = EQC
+							autonomous_state = autonomy_free
+						}
+					}
+					if = {
+						limit = {
+							EQC = {
+								is_in_faction_with = EQS
+							}
+						}
+						remove_from_faction = EQC
+					}
+					event_target:EQC_war_aggressor = {
+						white_peace = EQS
+					}
+				}
+				custom_effect_tooltip = SOL_enemy_will_yoink_EQC_tt
+			}
+			else = {
+				white_peace = EQS
+				white_peace = event_target:EQC_war_aggressor #Probably
+				add_stability = 0.15
+				add_war_support = 0.15
+				add_political_power = 200
+			}
+		}
+	}
 }
 SOL_twiggles_corruption_category = {
 	SOL_begin_corruption = { #Actually starts the combined chain and decisions; is a timer, in effect
