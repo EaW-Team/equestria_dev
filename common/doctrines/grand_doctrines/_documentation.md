@@ -81,6 +81,25 @@ armored_car = {
 }
 ```
 
+Sub-unit HP is `( equipment HP * ( 1 + max_strength ) + max_strength ) * ( 1 + max_strength_factor )`.
+Use `max_strength` for a flat HP bonus and `max_strength_factor` for a percentage bonus:
+```
+engineer = {
+    max_strength = 0.25         # +0.25 HP
+}
+category_light_infantry = {
+    max_strength_factor = 0.15  # +15% HP
+}
+```
+`max_strength_factor` only works on sub-unit bonuses like these (doctrines, technologies, `add_unit_bonus`, unit definitions). It is not supported, and reports a load error, in:
+- equipment definitions, including `duplicate_archetypes` transforms
+- equipment modules and upgrades
+- MIO traits and policies
+- `equipment_bonus` blocks (ideas, doctrines, special projects, `add_equipment_bonus` etc.)
+- `battalion_mult`
+
+It is also not supported for railway guns, where it has no effect.
+
 ### Add equipment bonuses:
 
 (Note: use this instead of the add_equipment_bonus effect, since the effect will not remove the bonus if the doctrine is changed)
