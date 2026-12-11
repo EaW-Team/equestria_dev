@@ -65,15 +65,34 @@ LAK_zahid_events_effect = { # unique events fired from advisor Zahid
 	hidden_effect = {
 		if = {
 			limit = {
-				has_variable = rumare_zahid_meeting^1
-				has_variable = rumare_zahid_meeting^2
+				if = {
+					limit = {
+						has_focus_tree = LAK_main_tree
+						NOT = { has_country_flag = LAK_empire_path_flag }
+					}
+					has_variable = rumare_zahid_meeting^1
+					has_variable = rumare_zahid_meeting^2
+				}
+				else_if = {
+					limit = {
+						has_country_leader = {
+							character = LAK_arwyn_alister
+							ruling_only = yes
+						}
+					}
+					has_variable = rumare_zahid_meeting^9
+				}
+				else = {
+					has_variable = rumare_zahid_meeting^1
+					has_variable = rumare_zahid_meeting^2
+					has_variable = rumare_zahid_meeting^8
+					has_variable = rumare_zahid_meeting^9
+				}
 				has_variable = rumare_zahid_meeting^3
 				has_variable = rumare_zahid_meeting^4
 				has_variable = rumare_zahid_meeting^5
 				has_variable = rumare_zahid_meeting^6
 				has_variable = rumare_zahid_meeting^7
-				has_variable = rumare_zahid_meeting^8
-				has_variable = rumare_zahid_meeting^9
 			}
 			country_event = rumare_zahid.10
 		}
@@ -523,107 +542,46 @@ LAK_BOI_negotiations_effect = {
 ################
 ### BRD PATH ###
 ################
-LAK_calculate_BRD_modifiers = {
-	if = {
-		limit = {
-			check_variable = { LAK_BRD_overcap > 0 }
-		}
-		find_highest_in_array = {
-			array = LAK_BRD_modifiers_array
-			index = temp_index
-		}
-		set_variable = {
-			LAK_BRD_modifiers_array^temp_index = {
-				value = LAK_BRD_modifiers_array^temp_index
-				subtract = {
-					value = LAK_BRD_overcap
-					divide = 100
-				}
-			}
-		}
-		set_variable = { LAK_BRD_modifiers_temp_array^temp_index = LAK_BRD_modifiers_array^temp_index }
-	}
-	every_controlled_state = {
-		limit = {
-			NOT = { is_core_of = ROOT }
-		}
-		add_to_temp_variable = {
-			temp_population = {
-				value = state_population_k
-				divide = 1000
-			}
-		}
-	}
-	set_variable = {
-		LAK_BRD_modifiers_gain_speed = {
-			value = 0.015
-			subtract = {
-				value = temp_population
-				subtract = 0.5
-				round = yes
-				multiply = 0.0005
-			}
-			clamp = {
-				min = 0.001
-				max = 0.015
-			}
-		}
-	}
-	clear_variable = hostile_industry
-	clear_variable = hostile_army
-	every_other_country = {
-		limit = {
-			is_on_griffon_continent = yes
-			NOT = {
-				is_ally_with = ROOT
-				is_subject_of = ROOT
-			}
-		}
-		add_to_variable = { ROOT.hostile_industry = num_of_military_factories }
-		add_to_variable = { ROOT.hostile_army = deployed_army_manpower_k }
+LAK_BRD_radicalism_points_effect = {
+	add_to_variable = { LAK_BRD_radicalism_points = 1 }
+	hidden_effect = {
 		if = {
 			limit = {
-				has_completed_focus = LAK_BRD_doctrine_focus
+				check_variable = { LAK_BRD_radicalism_points = 1 }
 			}
-			check_army_mastery_level = yes
-			if = {
-				limit = {
-					any_of = {
-						array = doctrine_mastery_array
-						check_variable = { var = v value = ROOT.doctrine_mastery_array^i compare = greater_than_or_equals }
-					}
-				}
-				for_loop_effect = {
-					start = 0
-					end = 4
-					if = {
-						limit = {
-							check_variable = { var = doctrine_mastery_array^v value = ROOT.doctrine_mastery_array^v compare = greater_than_or_equals }
-						}
-						add_to_temp_variable = { temp_country_has_better_doctrine^v = 1 }
-						log = "[THIS.GetName] has track [?v|Y0] better: [?doctrine_mastery_array^v] > [?ROOT.doctrine_mastery_array^v]"
-					}
-				}
+			country_event = { id = rumare_BRD.22 days = 3 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { LAK_BRD_radicalism_points = 2 }
 			}
-			clear_array = doctrine_mastery_array
+			country_event = { id = rumare_BRD.23 days = 3 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { LAK_BRD_radicalism_points = 3 }
+			}
+			country_event = { id = rumare_BRD.24 days = 3 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { LAK_BRD_radicalism_points = 4 }
+			}
+			country_event = { id = rumare_BRD.25 days = 3 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { LAK_BRD_radicalism_points = 5 }
+			}
+			country_event = { id = rumare_BRD.26 days = 3 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { LAK_BRD_radicalism_points = 6 }
+			}
+			country_event = { id = rumare_BRD.27 days = 3 }
 		}
 	}
-	set_variable = {
-		industry_ratio = {
-			value = hostile_industry
-			subtract = num_of_military_factories
-			divide = num_of_military_factories
-		}
-	}
-	set_variable = {
-		army_ratio = {
-			value = hostile_army
-			subtract = deployed_army_manpower_k
-			divide = deployed_army_manpower_k
-		}
-	}
-	divide_variable = { hostile_army = 1000 }
-	LAK_BRD_recalculate_modifiers = yes
 }
 LAK_BRD_recalculate_modifiers = {
 	clamp_variable = {
@@ -635,19 +593,6 @@ LAK_BRD_recalculate_modifiers = {
 		var = LAK_BRD_modifiers_temp_array^temp_index
 		min = 0
 		max = 0.2
-	}
-	for_loop_effect = {
-		end = LAK_BRD_modifiers_temp_array^num
-		if = {
-			limit = {
-				check_variable = { LAK_BRD_modifiers_temp_array^v > LAK_BRD_modifiers_array^v }
-			}
-			add_to_variable = { LAK_BRD_modifiers_array^v = LAK_BRD_modifiers_gain_speed }
-			clamp_variable = {
-				var = LAK_BRD_modifiers_array^v
-				max = LAK_BRD_modifiers_temp_array^v
-			}
-		}
 	}
 	if = {
 		limit = {
@@ -781,6 +726,52 @@ LAK_BRD_economy_law_tooltip_dummy = {
 		}
 		add_to_temp_variable = { v = LAK.LAK_BRD_modifiers_array^2 tooltip = production_speed_buildings_factor_tt }
 	}
+}
+LAK_BRD_natural_project_effect = {
+	if = {
+		limit = {
+			check_variable = { LAK_BRD_natural_project_selected = 1 }
+		}
+		471 = {
+			add_building_construction = {
+				type = dam
+				level = 1
+				instant_build = yes
+				province = 8207
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { LAK_BRD_natural_project_selected = 2 }
+		}
+		389 = {
+			add_building_construction = {
+				type = dam
+				level = 1
+				instant_build = yes
+				province = 10297
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { LAK_BRD_natural_project_selected = 3 }
+		}
+		488 = {
+			add_building_construction = {
+				type = dam
+				level = 1
+				instant_build = yes
+				province = 8
+			}
+		}
+	}
+	custom_effect_tooltip = {
+		localization_key = building_state_modifier|dam
+		INDENT = "    "
+	}
+	clear_variable = LAK_BRD_natural_project_selected
 }
 test_setup = { # TODO, postwar elections
 	clear_array = LAK_BRD_elections_array

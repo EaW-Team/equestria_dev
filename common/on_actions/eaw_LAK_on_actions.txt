@@ -337,6 +337,19 @@ on_actions = {
 						ruling_only = yes
 					}
 				}
+				for_loop_effect = {
+					end = LAK_BRD_modifiers_temp_array^num
+					if = {
+						limit = {
+							check_variable = { LAK_BRD_modifiers_temp_array^v > LAK_BRD_modifiers_array^v }
+						}
+						add_to_variable = { LAK_BRD_modifiers_array^v = LAK_BRD_modifiers_gain_speed }
+						clamp_variable = {
+							var = LAK_BRD_modifiers_array^v
+							max = LAK_BRD_modifiers_temp_array^v
+						}
+					}
+				}
 				LAK_BRD_recalculate_modifiers = yes
 			}
 		}
@@ -405,7 +418,103 @@ on_actions = {
 						ruling_only = yes
 					}
 				}
-				LAK_calculate_BRD_modifiers = yes
+				if = {
+					limit = {
+						check_variable = { LAK_BRD_overcap > 0 }
+					}
+					find_highest_in_array = {
+						array = LAK_BRD_modifiers_array
+						index = temp_index
+					}
+					set_variable = {
+						LAK_BRD_modifiers_array^temp_index = {
+							value = LAK_BRD_modifiers_array^temp_index
+							subtract = {
+								value = LAK_BRD_overcap
+								divide = 100
+							}
+						}
+					}
+					set_variable = { LAK_BRD_modifiers_temp_array^temp_index = LAK_BRD_modifiers_array^temp_index }
+				}
+				every_controlled_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+					}
+					add_to_temp_variable = {
+						temp_population = {
+							value = state_population_k
+							divide = 1000
+						}
+					}
+				}
+				set_variable = {
+					LAK_BRD_modifiers_gain_speed = {
+						value = 0.015
+						subtract = {
+							value = temp_population
+							subtract = 0.5
+							round = yes
+							multiply = 0.0005
+						}
+						clamp = {
+							min = 0.001
+							max = 0.015
+						}
+					}
+				}
+				every_other_country = {
+					limit = {
+						is_on_griffon_continent = yes
+						NOT = {
+							is_ally_with = ROOT
+							is_subject_of = ROOT
+						}
+					}
+					add_to_temp_variable = { hostile_industry = num_of_military_factories }
+					add_to_temp_variable = { hostile_army = deployed_army_manpower_k }
+					if = {
+						limit = {
+							has_completed_focus = LAK_BRD_doctrine_focus
+						}
+						check_army_mastery_level = yes
+						if = {
+							limit = {
+								any_of = {
+									array = doctrine_mastery_array
+									check_variable = { var = v value = ROOT.doctrine_mastery_array^i compare = greater_than_or_equals }
+								}
+							}
+							for_loop_effect = {
+								start = 0
+								end = 4
+								if = {
+									limit = {
+										check_variable = { var = doctrine_mastery_array^v value = ROOT.doctrine_mastery_array^v compare = greater_than_or_equals }
+									}
+									add_to_temp_variable = { temp_country_has_better_doctrine^v = 1 }
+								}
+							}
+						}
+						clear_array = doctrine_mastery_array
+					}
+				}
+				set_variable = {
+					industry_ratio = {
+						value = hostile_industry
+						subtract = num_of_military_factories
+						divide = num_of_military_factories
+					}
+				}
+				set_variable = {
+					army_ratio = {
+						value = hostile_army
+						subtract = deployed_army_manpower_k
+						divide = deployed_army_manpower_k
+					}
+				}
+				divide_temp_variable = { hostile_army = 1000 }
+				LAK_BRD_recalculate_modifiers = yes
 				if = { # bonus for doctrine mastery if any of enemies have more mastery than you
 					limit = {
 						has_completed_focus = LAK_BRD_doctrine_focus
@@ -476,7 +585,6 @@ on_actions = {
 				if = { # BRD coring
 					limit = {
 						has_completed_focus = LAK_BRD_proclaim_our_intentions
-						any_controlled_state = { is_claimed_by = ROOT }
 					}
 					every_controlled_state = {
 						limit = {
