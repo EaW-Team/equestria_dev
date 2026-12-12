@@ -56,15 +56,6 @@ PixelShader =
 			AddressU = "Wrap"
 			AddressV = "Wrap"
 		}
-		ColorMapSecond =
-		{
-			Index = 5
-			MagFilter = "Linear"
-			MinFilter = "Linear"
-			MipFilter = "Linear"
-			AddressU = "Wrap"
-			AddressV = "Wrap"
-		}
 		SnowMudData =
 		{
 			Index = 6
@@ -160,7 +151,7 @@ VertexStruct VS_INPUT_INSTANCE
 	float2 vUV0			: TEXCOORD2;
 	float2 vUV1			: TEXCOORD3;
 	float4 vPos_YRot   	: TEXCOORD4;
-	float3 vSlopes    	: TEXCOORD5;
+	float2 vSlopes      : TEXCOORD5;
 };
 
 VertexStruct VS_OUTPUT
@@ -188,7 +179,6 @@ VertexStruct VS_OUTPUT_SHADOW
 ConstantBuffer( 1, 32 )
 {
 	float4x4 	ShadowMapTextureMatrix;
-	float	 	vSeasonLerp;
 	float		vSeasonColumn;
 	float		vTreeFade;
 };
@@ -244,10 +234,7 @@ VertexShader =
 			
 			// Output the screen-space texture coordinates
 			Out.vScreenCoord.x = ( Out.vPosition.x * 0.5 + Out.vPosition.w * 0.5 );
-			Out.vScreenCoord.y = ( Out.vPosition.w * 0.5 - Out.vPosition.y * 0.5 );
-		#ifdef PDX_OPENGL
-			Out.vScreenCoord.y = -Out.vScreenCoord.y;
-		#endif			
+			Out.vScreenCoord.y = ( Out.vPosition.w * 0.5 - Out.vPosition.y * 0.5 );		
 			Out.vScreenCoord.z = Out.vPosition.w;
 			Out.vScreenCoord.w = Out.vPosition.w;
 			
@@ -343,7 +330,7 @@ PixelShader =
 			
 			float3 vColor = GetOverlay( vDiffuseColor.rgb, tex2D( TintMap, In.vTexCoord0_TintUV.zw ).rgb, 0.5f );	
 			
-			float3 vSeasonColorMap = lerp( tex2D( ColorMap, uv), tex2D( ColorMapSecond, uv), vSeasonLerp ).rgb;	
+			float3 vSeasonColorMap = tex2D( ColorMap, uv ).rgb;
 		
 			vColor = GetOverlay( vColor, vSeasonColorMap, 0.25f );
 			

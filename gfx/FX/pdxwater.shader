@@ -210,10 +210,7 @@ VertexShader =
 			
 			// Output the screen-space texture coordinates
 			VertexOut.vScreenCoord.x = ( VertexOut.position.x * 0.5 + VertexOut.position.w * 0.5 );
-			VertexOut.vScreenCoord.y = ( VertexOut.position.w * 0.5 - VertexOut.position.y * 0.5 );
-		#ifdef PDX_OPENGL
-			VertexOut.vScreenCoord.y = -VertexOut.vScreenCoord.y;
-		#endif			
+			VertexOut.vScreenCoord.y = ( VertexOut.position.w * 0.5 - VertexOut.position.y * 0.5 );		
 			VertexOut.vScreenCoord.z = VertexOut.position.w;
 			VertexOut.vScreenCoord.w = VertexOut.position.w;	
 			
