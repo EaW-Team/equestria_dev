@@ -86,7 +86,8 @@ SOL_EQC_invasion_category = {
 		visible = {
 			any_country = {
 				has_war_with = EQC
-				is_griffon_continent_griffon_country = yes
+				#is_griffon_continent_griffon_country = yes
+				tag = event_target:EQC_war_aggressor
 			}
 		}
 		cost = 25
@@ -107,6 +108,93 @@ SOL_EQC_invasion_category = {
 		}
 		ai_will_do = {
 			factor = 100
+		}
+	}
+	SOL_extend_the_war = {
+		available = {
+			if = {
+				limit = {
+					tag = EQS
+				}
+				if = {
+					limit = {
+						has_war_with = EQC
+					}
+					EQC = { surrender_progress < 0.4 }
+				}
+				else = {
+					EQC = { surrender_progress < 0.25 }
+				}
+			}
+			else_if = {
+				limit = {
+					tag = event_target:EQC_war_aggressor
+				}
+				EQC = { surrender_progress > 0.33 }
+			}
+		}
+		visible = {
+			OR = {
+				tag = EQS
+				tag = event_target:EQC_war_aggressor
+			}
+			if = {
+				limit = {
+					tag = EQS
+				}
+				has_active_mission = SOL_countdown_to_zero
+				OR = {
+					has_war_with = EQC
+					EQC = { is_puppet_of = ROOT }
+				}
+			}
+			else_if = {
+				limit = {
+					tag = event_target:EQC_war_aggressor
+				}
+				has_active_mission = griffon_countdown_to_zero
+				has_war_with = EQC
+			}
+		}
+		cost = 75
+		days_re_enable = 90
+		complete_effect = {
+			custom_effect_tooltip = SOL_growing_war_exhaustion_tt
+			#Probably make it a dynamic modifier
+			add_to_variable = { SOL_griffonian_war_exhaustion = 1 }
+			if = {
+				limit = {
+					SOL_griffonian_war_exhaustion = 1
+				}
+				add_dynamic_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
+			}
+			else_if = {
+				limit = {
+					check_variable = { SOL_griffonian_war_exhaustion > 1 } #First hit is free
+				}
+				set_variable = { SOL_war_exhaustion_stab = SOL_war_exhaustion divide = 10 multiply = 2.5 }
+				set_variable = { SOL_war_exhaustion_ws = SOL_war_exhaustion divide = 10 multiply = 2.5 }
+				set_variable = { SOL_war_exhaustion_sl = SOL_war_exhaustion divide = 10 }
+				set_variable = { SOL_war_exhaustion_af = SOL_war_exhaustion divide = 10 multiply = 1.5 }
+				set_variable = { SOL_war_exhaustion_ic = SOL_war_exhaustion divide = 10 multiply = 3 }
+				set_variable = { SOL_war_exhaustion_cf = SOL_war_exhaustion divide = 10 multiply = 2 }
+				custom_effect_tooltip = SOL_war_exhaustion_amount_tt
+			}
+			add_days_mission_timeout = {
+				mission = SOL_countdown_to_zero
+				days = 110
+			}
+			add_days_mission_timeout = {
+				mission = EQC_countdown_to_zero
+				days = 110
+			}
+			add_days_mission_timeout = {
+				mission = griffon_countdown_to_zero
+				days = 110
+			}
+		}
+		ai_will_do = {
+			factor = 0 #Only for the player to do
 		}
 	}
 	SOL_countdown_to_zero = {
@@ -148,6 +236,12 @@ SOL_EQC_invasion_category = {
 				white_peace = EQC
 			}
 			#Consider imposing some minor sanctions in some way
+			if = {
+				limit = {
+					has_dynamic_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
+				}
+				remove_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
+			}
 		}
 		timeout_effect = {
 			log = "[GetDateText]: [Root.GetName]: Mission timeout SOL_countdown_to_zero"
@@ -174,6 +268,12 @@ SOL_EQC_invasion_category = {
 				white_peace = ROOT
 			}
 			custom_effect_tooltip = SOL_enemy_will_yoink_EQC_tt #War will rage on
+			if = {
+				limit = {
+					has_dynamic_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
+				}
+				remove_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
+			}
 		}
 	}
 	EQC_countdown_to_zero = {
@@ -295,6 +395,80 @@ SOL_EQC_invasion_category = {
 				add_stability = 0.15
 				add_war_support = 0.15
 				add_political_power = 200
+			}
+		}
+	}
+	griffon_countdown_to_zero = {
+		activation = {
+			if = {
+				limit = {
+					NOT = { has_country_flag = SOL_warned_by_daybreaker }
+					has_country_flag = EQC_aggressor
+				}
+				has_war_with = EQC
+			}
+			else_if = { #Resets the timer
+				limit = {
+					has_country_flag = SOL_warned_by_daybreaker
+				}
+				has_war_with = EQC
+			}
+		}
+		available = {
+			controls_state = 362
+			controls_state = 356
+			controls_state = 358
+		}
+		selectable_mission = yes
+		days_mission_timeout = 500
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission griffon_countdown_to_zero"
+			custom_effect_tooltip = SOL_negotiate_mainland_tt #Events to negotiate the turning over of EQC to the aggressor, probably the mainland and also New Manehattan. Leave the cross alone
+			white_peace = EQC
+			if = {
+				limit = {
+					has_war_with = EQS
+				}
+				white_peace = EQS
+				EQS = {
+					country_event = {
+						id = solarempirediplomacy.102
+						hours = 6
+					}
+				}
+			}
+			else = {
+				EQC = {
+					country_event = {
+						id = solarempirediplomacy.102
+						hours = 6
+					}
+				}
+			}
+			if = {
+				limit = {
+					has_dynamic_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
+				}
+				remove_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
+			}
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission timeout griffon_countdown_to_zero"
+			if = {
+				limit = {
+					has_war_with = EQS
+				}
+				white_peace = EQS
+			}
+			white_peace = EQC
+			add_political_power = -100
+			add_stability = -0.05
+			add_war_support = -0.05
+			if = {
+				limit = {
+					has_dynamic_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
+				}
+				remove_modifier = { modifier = SOL_griffonian_war_exhaustion_mod }
 			}
 		}
 	}

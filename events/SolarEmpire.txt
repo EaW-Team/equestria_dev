@@ -1,7 +1,7 @@
 ﻿add_namespace = solarempire
 add_namespace = solarempiresparkles
 add_namespace = solarempireflavour
-add_namespace = solareempiregod
+add_namespace = solarempiregod
 add_namespace = solarempiremother
 add_namespace = solarempireprotector
 add_namespace = solarempirediplomacy
@@ -8318,6 +8318,23 @@ country_event = {
 }
 
 # Diplomacy stuff
+country_event = { #Yo, Empress, EQC is being attacked, bro. What do?
+	id = solarempirediplomacy.1
+	title = solarempirediplomacy.1.t
+	desc = solarempirediplomacy.1.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.1"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #Position us as their saviours.
+		name = solarempirediplomacy.1.a
+		custom_effect_tooltip = SOL_intervention_time_tt
+		set_country_flag = SOL_another_colony_needs_our_help
+		mark_focus_tree_layout_dirty = yes
+	}
+}
+
 country_event = { #An aggressively worded letter from Daybreaker to the nation that decided to invade EQC to back off or get burnt
 	id = solarempirediplomacy.100
 	title = solarempirediplomacy.100.t
@@ -8364,6 +8381,7 @@ country_event = { #An aggressively worded letter from Daybreaker to the nation t
 		}
 		custom_effect_tooltip = SOL_daybreaker_will_be_angy_tt
 		set_country_flag = SOL_warned_by_daybreaker
+		clr_country_flag = EQC_aggressor
 	}
 }
 
@@ -8379,25 +8397,343 @@ country_event = { #A victorious Solar Empire gets to dictate terms of a surrende
 	option = { #Gib resources
 		name = solarempirediplomacy.101.a
 		#Should get resource rights to eight states: 3 for steel, 2 for tungsten, 1 for oil, 1 for rubber, 1 for chromium.
+		set_variable = {
+			SOL_griffonian_war_demands = 1
+		}
 	}
 
 	option = { #Gib boni
 		name = solarempirediplomacy.101.b
 		#Spirit of -25% CS factor, +10% factory/dockyard output, +0.1pp for 3 years for SOL, inverse for loser, plus an additional -10% ST, +15% WS (because they spurned and angy)
+		set_variable = {
+			SOL_griffonian_war_demands = 2
+		}
 	}
 
 	option = { #Gib ships
 		name = solarempirediplomacy.101.c
 		#Transfer roughly 25-30% of the loser's navy
+		set_variable = {
+			SOL_griffonian_war_demands = 3
+		}
 	}
 
 	after = {
 		custom_effect_tooltip = SOL_win_smugly_tt
+		event_target:EQC_war_aggressor = {
+			country_event = {
+				id = solarempirediplomacy.102
+				days = 3
+			}
+		}
 		diplomatic_relation = {
 			country = event_target:EQC_war_aggressor
 			relation = non_aggression_pact
 			active = yes
 		}
+	}
+}
+
+country_event = { #The demands of the Solar Empire are given to the nation that has been defeated in the war for EQC
+	id = solarempirediplomacy.102
+	title = solarempirediplomacy.102.t
+	desc = solarempirediplomacy.102.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.102"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #The terms could have been worse.
+		name = solarempirediplomacy.102.a
+		if = {
+			limit = {
+				check_variable = { SOL_griffonian_war_demands = 1 }
+			}
+			#Should get resource rights to eight states: 3 for steel, 2 for tungsten, 1 for oil, 1 for rubber, 1 for chromium.
+		}
+		else_if = {
+			limit = {
+				check_variable = { SOL_griffonian_war_demands = 2 }
+			}
+			#Spirit of -25% CS factor, +10% factory/dockyard output, +0.1pp for 3 years for SOL, inverse for loser, plus an additional -10% ST, +15% WS (because they spurned and angy)
+		}
+		else_if = {
+			limit = {
+				check_variable = { SOL_griffonian_war_demands = 3 }
+			}
+			#Transfer roughly 25-30% of the loser's navy
+		}
+		else = {
+			#Spirit of -25% CS factor, +10% factory/dockyard output, +0.1pp for 3 years for SOL, inverse for loser, plus an additional -10% ST, +15% WS (because they spurned and angy)
+		}
+	}
+
+	after = {
+		clear_variable = SOL_griffonian_war_demands
+		diplomatic_relation = {
+			country = FROM
+			relation = non_aggression_pact
+			active = yes
+		}
+	}
+}
+
+country_event = { #EQC is forced by SOL to submit after being overwhelmed and a new puppet is established in its stead
+	id = solarempirediplomacy.103
+	title = solarempirediplomacy.103.t
+	desc = solarempirediplomacy.103.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.103"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #She's won this round.
+		name = solarempirediplomacy.103.a
+		hidden_effect = {
+			every_possible_country = {
+				limit = { has_character = EQS_SOL_arcane_nova }
+				EQS_SOL_arcane_nova = { set_nationality = ROOT }
+			}
+		}
+		country_event = {
+			id = solarempire.113
+			days = 1
+		}
+	}
+}
+
+country_event = { #A victorious griffon aggressor sends their demands to either EQC or SOL, depending on if SOL is in the same faction with/overlord of EQC
+	id = solarempirediplomacy.105
+	title = solarempirediplomacy.105.t
+	desc = solarempirediplomacy.105.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.105"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #We'll be back with vengeance.
+		name = solarempirediplomacy.105.a
+		add_political_power = -125
+		add_stability = -0.1
+		add_war_support = 0.1
+	}
+
+	after = {
+		custom_effect_tooltip = SOL_better_luck_next_time_tt
+		if = {
+			limit = {
+				tag = EQS
+			}
+			diplomatic_relation = {
+				country = FROM
+				relation = non_aggression_pact
+				active = yes
+			}
+			effect_tooltip = {
+				every_state = {
+					limit = {
+						is_in_array = { EQC.original_cores = THIS }
+						NOT = {
+							state = 361
+							state = 362
+							#IDs for the two tiny islands leading to the Cross
+						}
+					}
+					transfer_state_to = FROM
+				}
+			}
+		}
+		else = {
+			diplomatic_relation = {
+				country = FROM
+				relation = non_aggression_pact
+				active = yes
+			}
+			every_state = {
+				limit = {
+					is_in_array = { EQC.original_cores = THIS }
+					NOT = {
+						state = 361
+						state = 362
+						#IDs for the two tiny islands leading to the Cross
+					}
+				}
+				transfer_state_to = FROM
+			}
+		}
+	}
+}
+
+country_event = { #Daybreaker pens a letter directly to the leader of EQC demanding that they submit to her, and that if they do, she will give them protection from FAT or whatever nation is going after them. One stipulation is that they must accept a new governor (Arcane Nova) for proper protection
+	id = solarempirediplomacy.110
+	title = solarempirediplomacy.110.t
+	desc = solarempirediplomacy.110.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.110"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #We can hold out against both of them! Stand strong!
+		name = solarempire.110.a
+		ai_chance = {
+			factor = 1
+			modifier = {
+				strength_ratio = {
+					target = FROM
+					ratio > 0.75
+				}
+				factor = 4
+			}
+			modifier = {
+				OR = {
+					has_government = communism
+					has_government = fascism
+				}
+				factor = 3
+			}
+		}
+		custom_effect_tooltip = SOL_thumb_nose_at_daybreaker_tt
+		FROM = {
+			country_event = {
+				id = solarempirediplomacy.111
+				days = 3
+			}
+		}
+		add_war_support = 0.15
+		add_political_power = 75
+	}
+
+	option = { #Surely Daybreaker can't be THAT horrible to live under...
+		name = solarempire.110.b
+		ai_chance = {
+			factor = 2
+			modifier = {
+				strength_ratio = {
+					target = FROM
+					ratio < 0.6
+				}
+				factor = 2
+			}
+			modifier = {
+				has_country_flag = is_maresoc #MARESOC will never agree to be the puppet of a colonialist
+				factor = 0
+			}
+		}
+		custom_effect_tooltip = SOL_bow_the_knee_tt
+		FROM = {
+			country_event = {
+				id = solarempirediplomacy.112
+				days = 3
+			}
+		}
+	}
+}
+
+country_event = { #Daybreaker is told to screw off by EQC's leader
+	id = solarempirediplomacy.111
+	title = solarempirediplomacy.111.t
+	desc = solarempirediplomacy.111.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.111"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #The Empress won't be denied.
+		name = solarempire.111.a
+		custom_effect_tooltip = SOL_tick_tock_tt
+		set_global_flag = SOL_begin_invasion_countdown
+		declare_war_on = {
+			target = FROM
+			type = puppet_wargoal_focus
+		}
+	}
+}
+
+country_event = { #Daybreaker is given word that the leader of EQC is stepping down for Daybreaker's chosen governor to be given command of the nation and to defend EQC from the invading griffon forces; the tone is rather defeatist regardless
+	id = solarempirediplomacy.112
+	title = solarempirediplomacy.112.t
+	desc = solarempirediplomacy.112.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.112"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #Dispatch a loyal pony at once!
+		name = solarempire.112.a
+		custom_effect_tooltip = SOL_tick_tock_tt
+		set_global_flag = SOL_begin_invasion_countdown
+		every_possible_country = {
+			limit = {
+				has_character = EQS_SOL_arcane_nova
+			}
+			EQS_SOL_arcane_nova = {
+				set_nationality = FROM
+			}
+		}
+		FROM = {
+			country_event = {
+				id = solarempirediplomacy.113
+				days = 1
+			}
+		}
+	}
+}
+
+country_event = { #EQC is informed that Daybreaker's governor has arrived much faster than anticipated with a small retinue of soldiers, as they flew across the ocean rather than take a ship; Arcane Nova has already taken charge of the government and is preparing to lead the charge agains the griffons
+	id = solarempirediplomacy.113 #Alternatively, Arcane Nova descends from her plane with a small retinue and a couple of divisions of soldiers with her to help lead the defense of the nation, and she meets with the leader to personally replace them and start the process of Solarizing New Mareland
+	title = solarempirediplomacy.113.t
+	desc = solarempirediplomacy.113.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.113"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #Let's hope we've not made a mistake.
+		name = solarempirediplomacy.113
+		EQS_SOL_arcane_nova = {
+			add_country_leader_role = {
+				promote_leader = yes
+
+				country_leader = {
+					desc = "albino_sunhorse_desc"
+					expire = "1965.1.1"
+					ideology = falangism
+					traits = { }
+				}
+			}
+		}
+		set_party_name = { ideology = fascism long_name = EQC_SOL_fascism_party_long name = EQC_SOL_fascism_party }
+		if = {
+			limit = {
+				NOT = { has_government = fascism }
+			}
+			set_politics = {
+				ruling_party = fascism
+				elections_allowed = no
+			}
+			add_popularity = {
+				ideology = fascism
+				popularity = 0.2
+			}
+		}
+		FROM = {
+			set_autonomy = {
+				autonomous_state = autonomy_reichsprotectorate #Can make it a satellite if deemed too harsh
+			}
+			if = {
+				limit = {
+					has_war_with = event_target:EQC_war_aggressor
+				}
+				add_to_war = {
+					targeted_alliance = ROOT
+					enemy = event_target:EQC_war_aggressor
+					hostility_reason = SOL_personal_pony_judge
+				}
+			}
+		}
+		#Spawn two 7/2 divisions to help defend the colony
+		add_war_support = 0.1
+		add_stability = -0.1
 	}
 }
 
