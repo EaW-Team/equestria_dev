@@ -8333,6 +8333,11 @@ country_event = { #Yo, Empress, EQC is being attacked, bro. What do?
 		set_country_flag = SOL_another_colony_needs_our_help
 		mark_focus_tree_layout_dirty = yes
 	}
+
+	option = { #Ignore them. They sealed their fate when they betrayed me.
+		name = solarempirediplomacy.1.b
+		custom_effect_tooltip = SOL_no_war_for_you_tt
+	}
 }
 
 country_event = { #An aggressively worded letter from Daybreaker to the nation that decided to invade EQC to back off or get burnt
@@ -8426,11 +8431,6 @@ country_event = { #A victorious Solar Empire gets to dictate terms of a surrende
 				days = 3
 			}
 		}
-		diplomatic_relation = {
-			country = event_target:EQC_war_aggressor
-			relation = non_aggression_pact
-			active = yes
-		}
 	}
 }
 
@@ -8447,19 +8447,19 @@ country_event = { #The demands of the Solar Empire are given to the nation that 
 		name = solarempirediplomacy.102.a
 		if = {
 			limit = {
-				check_variable = { SOL_griffonian_war_demands = 1 }
+				check_variable = { FROM.SOL_griffonian_war_demands = 1 }
 			}
 			#Should get resource rights to eight states: 3 for steel, 2 for tungsten, 1 for oil, 1 for rubber, 1 for chromium.
 		}
 		else_if = {
 			limit = {
-				check_variable = { SOL_griffonian_war_demands = 2 }
+				check_variable = { FROM.SOL_griffonian_war_demands = 2 }
 			}
 			#Spirit of -25% CS factor, +10% factory/dockyard output, +0.1pp for 3 years for SOL, inverse for loser, plus an additional -10% ST, +15% WS (because they spurned and angy)
 		}
 		else_if = {
 			limit = {
-				check_variable = { SOL_griffonian_war_demands = 3 }
+				check_variable = { FROM.SOL_griffonian_war_demands = 3 }
 			}
 			#Transfer roughly 25-30% of the loser's navy
 		}
@@ -8469,7 +8469,7 @@ country_event = { #The demands of the Solar Empire are given to the nation that 
 	}
 
 	after = {
-		clear_variable = SOL_griffonian_war_demands
+		clear_variable = FROM.SOL_griffonian_war_demands
 		diplomatic_relation = {
 			country = FROM
 			relation = non_aggression_pact
@@ -8502,7 +8502,71 @@ country_event = { #EQC is forced by SOL to submit after being overwhelmed and a 
 	}
 }
 
-country_event = { #A victorious griffon aggressor sends their demands to either EQC or SOL, depending on if SOL is in the same faction with/overlord of EQC
+country_event = { #An EQC that has fended off both SOL and EQC prepares its demands for peace as a deterrent for being invaded again by either
+	id = solarempirediplomacy.104
+	title = solarempirediplomacy.104.t
+	desc = solarempirediplomacy.104.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.104"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #Gib resources
+		name = solarempirediplomacy.104.a
+		trigger = {
+			NOT = { check_variable = { SOL_marelander_war_demands = 1 } }
+		}
+		#Give (as permanent resources) +20 steel, +20 tungsten, +10 crystals, +15 coal, -10% local resources, -15% civ speed, +10% WS for 3 years for defeated nations
+		set_variable = { SOL_marelander_war_demands = 1}
+	}
+
+	option = { #Gib industry
+		name = solarempirediplomacy.104.b
+		trigger = {
+			NOT = { check_variable = { SOL_marelander_war_demands = 2 } }
+		}
+		#Gain +8 offmap civs and +4 offmap mils and dockyards, -7.5% output, -5% construction speed, +15% CS factor, +10% WS for 3 years for defeated nations
+		set_variable = { SOL_marelander_war_demands = 2 }
+	}
+
+	option = { #Gib equipment
+		name = solarempirediplomacy.104.c
+		trigger = {
+			NOT = { check_variable = { SOL_marelander_war_demands = 3 } }
+		}
+		#Gain +6 divisions, 4 infantry, 2 mechanized, -15% xp gain, +10% supply usage, -5% morale, +20% WS for 3 years for defeated nations
+		set_variable = { SOL_marelander_war_demands = 3 }
+	}
+
+	after = {
+		if = {
+			limit = {
+				EQS = { has_country_flag = SOL_had_war_with_EQC }
+			}
+			EQS = {
+				clr_country_flag = SOL_had_war_with_EQC
+				country_event = {
+					id = solarempirediplomacy.107
+					days = 3
+				}
+			}
+		}
+		if = {
+			limit = {
+				event_target:EQC_war_aggressor = { has_country_flag = SOL_had_war_with_EQC }
+			}
+			event_target:EQC_war_aggressor = {
+				clr_country_flag = SOL_marelander_war_demands
+				country_event = {
+					id = solarempirediplomacy.107
+					days = 3
+				}
+			}
+		}
+	}
+}
+
+country_event = { #The victorious griffon aggressor celebrates the defeat of SOL and/or EQC and demands territory as well as another form of payment for peace
 	id = solarempirediplomacy.105
 	title = solarempirediplomacy.105.t
 	desc = solarempirediplomacy.105.desc
@@ -8511,11 +8575,87 @@ country_event = { #A victorious griffon aggressor sends their demands to either 
 
 	is_triggered_only = yes
 
+	option = { #Gib resources
+		name = solarempirediplomacy.101.a
+		#Should get resource rights to eight states: 3 for steel, 2 for tungsten, 1 for oil, 1 for rubber, 1 for chromium.
+		set_variable = {
+			SOL_griffonian_war_demands = 1
+		}
+	}
+
+	option = { #Gib boni
+		name = solarempirediplomacy.101.b
+		#Spirit of -25% CS factor, +10% factory/dockyard output, +0.1pp for 3 years for SOL, inverse for loser, plus an additional -10% ST, +15% WS (because they spurned and angy)
+		set_variable = {
+			SOL_griffonian_war_demands = 2
+		}
+	}
+
+	option = { #Gib ships
+		name = solarempirediplomacy.101.c
+		#Transfer roughly 25-30% of the loser's navy
+		set_variable = {
+			SOL_griffonian_war_demands = 3
+		}
+	}
+
+	after = {
+		if = {
+			limit = {
+				EQS = { has_country_flag = SOL_griffon_had_war_with_SOL }
+			}
+			EQS = {
+				clr_country_flag = SOL_griffon_had_war_with_SOL
+				country_event = {
+					id = solarempirediplomacy.106
+					days = 3
+				}
+			}
+		}
+		EQC = {
+			country_event = {
+				id = solarempirediplomacy.106
+				days = 3
+			}
+		}
+	}
+}
+
+country_event = { #A victorious griffon aggressor sends their demands to both EQC and SOL (if SOL is the overlord or in a faction with EQC) and promises a ceasefire if the continental territory of EQC is given to them
+	id = solarempirediplomacy.106
+	title = solarempirediplomacy.106.t
+	desc = solarempirediplomacy.106.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.106"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
 	option = { #We'll be back with vengeance.
-		name = solarempirediplomacy.105.a
+		name = solarempirediplomacy.106.a
 		add_political_power = -125
 		add_stability = -0.1
 		add_war_support = 0.1
+		if = {
+			limit = {
+				check_variable = { FROM.SOL_griffonian_war_demands = 1 }
+			}
+			#Should get resource rights to eight states: 3 for steel, 2 for tungsten, 1 for oil, 1 for rubber, 1 for chromium.
+		}
+		else_if = {
+			limit = {
+				check_variable = { FROM.SOL_griffonian_war_demands = 2 }
+			}
+			#Spirit of -25% CS factor, +10% factory/dockyard output, +0.1pp for 3 years for SOL, inverse for loser, plus an additional -10% ST, +15% WS (because they spurned and angy)
+		}
+		else_if = {
+			limit = {
+				check_variable = { FROM.SOL_griffonian_war_demands = 3 }
+			}
+			#Transfer roughly 25-30% of the loser's navy
+		}
+		else = {
+			#Spirit of -25% CS factor, +10% factory/dockyard output, +0.1pp for 3 years for SOL, inverse for loser, plus an additional -10% ST, +15% WS (because they spurned and angy)
+		}
 	}
 
 	after = {
@@ -8536,7 +8676,8 @@ country_event = { #A victorious griffon aggressor sends their demands to either 
 						NOT = {
 							state = 361
 							state = 362
-							#IDs for the two tiny islands leading to the Cross
+							state = 675
+							state = 676
 						}
 					}
 					transfer_state_to = FROM
@@ -8555,11 +8696,58 @@ country_event = { #A victorious griffon aggressor sends their demands to either 
 					NOT = {
 						state = 361
 						state = 362
-						#IDs for the two tiny islands leading to the Cross
+						state = 675
+						state = 676
 					}
 				}
 				transfer_state_to = FROM
 			}
+		}
+	}
+}
+
+country_event = { #The demands of EQC are given to either SOL or the aggressor griffon nation
+	id = solarempirediplomacy.107
+	title = solarempirediplomacy.107.t
+	desc = solarempirediplomacy.107.desc
+	immediate = {log = "[GetDateText]: [Root.GetName]: event solarempirediplomacy.107"}
+	picture = GFX_event_solarempire
+
+	is_triggered_only = yes
+
+	option = { #The terms could have been worse.
+		name = solarempirediplomacy.107.a
+		add_political_power = -60
+		add_stability = -0.05
+		add_war_support = 0.05
+		if = {
+			limit = {
+				check_variable = { FROM.SOL_griffonian_war_demands = 1 }
+			}
+			#Give (as permanent resources) +20 steel, +20 tungsten, +10 crystals, +15 coal, -10% local resources, -15% civ speed, +10% WS for 3 years for defeated nations
+		}
+		else_if = {
+			limit = {
+				check_variable = { FROM.SOL_griffonian_war_demands = 2 }
+			}
+			#Gain +8 offmap civs and +4 offmap mils and dockyards, -7.5% output, -5% construction speed, +15% CS factor, +10% WS for 3 years for defeated nations
+		}
+		else_if = {
+			limit = {
+				check_variable = { FROM.SOL_griffonian_war_demands = 3 }
+			}
+			#Gain +6 divisions, 4 infantry, 2 mechanized, -15% xp gain, +10% supply usage, -5% morale, +20% WS for 3 years for defeated nations
+		}
+		else = {
+			#Gain +8 offmap civs and +4 offmap mils and dockyards, -7.5% output, -5% construction speed, +15% CS factor, +10% WS for 3 years for defeated nations
+		}
+	}
+
+	after = {
+		diplomatic_relation = {
+			country = FROM
+			relation = non_aggression_pact
+			active = yes
 		}
 	}
 }
