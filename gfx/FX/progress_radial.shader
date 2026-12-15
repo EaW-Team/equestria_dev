@@ -87,11 +87,7 @@ PixelShader =
 		float4 main( VS_OUTPUT v ) : PDX_COLOR
 		{
 			float2 vDiff = 0.5f - v.vTexCoord0;
-		#ifdef PDX_OPENGL
-			float vAngle = atan( vDiff.x, vDiff.y ) + 3.14159265f;   // native GLSL atan(y, x)
-		#else
 			float vAngle = atan2( vDiff.x, vDiff.y ) + 3.14159265f;
-		#endif
 			
 			float vLerp = saturate( ( vAngle - CurrentState* 3.14159265f * 2.f) * 50.f );
 			float4 vOne = tex2D( TextureOne, v.vTexCoord0.xy );
