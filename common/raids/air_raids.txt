@@ -806,11 +806,11 @@ types = {
 ######################################################## 
 
 
-	oilfield_raid = {
+	oilfield_raid = { # requires 25
 		days_to_prepare = 90
 
 		ai_will_do = {
-			base = 1
+			base = 5
 			modifier = {
 				# Don't target anyone who is not a potential enemy
 				factor = 0
@@ -828,15 +828,31 @@ types = {
 					has_war_with = FROM 
 				}
 			}
-			#modifier = {
-			#	factor = 3 # Historical 
-			#	original_tag = ENG 
-			#	has_war_with = GER 
-			#	FROM = {
-			#		original_tag = ROM 
-			#		is_in_faction_with = GER 
-			#	}
-			#}
+			modifier = {
+				factor = 3 # Historical 
+				original_tag = EQS 
+				has_war_with = CHN 
+				FROM = {
+					original_tag = OLE 
+					is_in_faction_with = CHN 
+				}
+			}
+			modifier = {
+				factor = 3
+				original_tag = EQS 
+				has_war_with = CHN
+				FROM = {
+					original_tag = CHN
+				}
+			}
+			modifier = {
+				factor = 3
+				original_tag = EQS 
+				has_war_with = GRF
+				FROM = {
+					original_tag = GRF
+				}
+			}
 		}
 		
 		category = air_raids
@@ -900,6 +916,12 @@ types = {
 			equipment = {
 				type = { strategic_bomber }
 				amount = { min = 40 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 80 }
 			}
 		}
 
@@ -1040,6 +1062,274 @@ types = {
 					var:target_state = {
 						add_dynamic_modifier = {
 							modifier = refinery_critically_damaged_modifier
+							days = 360
+						}
+					}
+			    }
+				actor_effects = {
+					# Damage to raiding units
+					raid_damage_units = {
+						plane_loss = 0.1
+						ratio = yes
+					}
+
+					# XP etc
+					raid_add_unit_experience = 0.35
+
+					var:actor_country = {
+						air_experience = 20
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+		
+	}
+
+	
+	rubber_tapping_raid = { # requires 25
+		days_to_prepare = 90
+
+		ai_will_do = {
+			base = 5
+			modifier = {
+				# Don't target anyone who is not a potential enemy
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM  # Target country
+					}
+				}
+			}
+			modifier = {
+				# Don't target anyone who is not a potential enemy
+				factor = 0.25
+				NOT = {
+					has_war_with = FROM 
+				}
+			}
+			#modifier = {
+			#	factor = 3 # Historical 
+			#	original_tag = ENG 
+			#	has_war_with = GER 
+			#	FROM = {
+			#		original_tag = ROM 
+			#		is_in_faction_with = GER 
+			#	}
+			#}
+		}
+		
+		category = air_raids
+
+		command_power = 20 # command power allocation cost
+
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
+		# Raid Type is visible
+		visible = {
+			
+		}
+		# Specific Target is visible
+		show_target = {
+			NOT = {
+				is_in_faction_with = FROM
+			}
+		}
+
+		# Can prepare 
+		available = {
+			
+		}
+		
+
+		# Can launch a raid
+		launchable = {
+			has_war_with = FROM
+		}
+		
+		target_type = {
+			state = {
+				# Resouce amount needed to be eligible as raid target
+				rubber > 24
+				# If the site has been hit recently you can't target it again 
+				NOT = { 
+					OR = {
+						has_dynamic_modifier = {
+							modifier = rubber_tappery_damaged_modifier
+						}
+						has_dynamic_modifier = {
+							modifier = rubber_tappery_critically_damaged_modifier
+						}
+						has_dynamic_modifier = {
+							modifier = rubber_tappery_lightly_damaged_modifier
+						}
+					}
+				}
+			}
+		}
+		target_icon = GFX_rubber_target_icon # TO CHANGE
+		target_loc_key = raid_target_name_rubber_tappery
+		arrow = {
+		    type = air
+		}
+		
+		launch_sound = raid_launch_air
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 40 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 80 }
+			}
+		}
+
+		starting_point = {
+		    types = { air_base }
+		}
+
+		success_factors = {
+			success = {
+				base = 0.65
+
+				# Raiding unit modifiers
+				experience = {
+					weight = 0.1
+					start_weight = -0.1
+					reference = 1.0
+				}
+				air_agility = {
+					reference = 100.0 # As air unit agility approaches 100 (as defined by the value above), increase chance by this value
+					weight = 0.1 # At 0 agility, the modifier will have negative effect.
+					start_weight = -0.1 # The modifier will scale linearly, meaning at 50 agility, the modifier will be 0.
+				}
+				reliability = {
+					reference = 1
+					weight = 0.1
+					start_weight = -0.1
+				}
+				air_defence = {
+					reference = 100
+					weight = 0.05
+					start_weight = -0.05
+				}
+				air_superiority = {
+					reference = 1
+					weight = 0.2
+					start_weight = -0.2
+				}
+
+				### Target Modifiers
+				anti_air = {
+					reference = 5
+					weight = -0.25
+				}
+				interception = {
+					reference = 500 # More than 500 fighters won't really make any difference
+					weight = -0.2
+				}
+				intel = {
+					weight = 0.3
+					reference = 100
+				}
+			}
+
+			critical = {
+				base = 0.15
+			}
+		}
+
+		success_levels = {
+			failure = {
+			    victim_effects = {
+							
+			    }
+				actor_effects = {
+					# Damage to raiding units
+					raid_damage_units = {
+						plane_loss = 0.95
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.05
+				}
+				visual_effect = {
+					entity = "nuke_entity"
+					animation = "attack"
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+			    victim_effects = {
+					# Damage to Target
+					var:target_state = {
+						add_dynamic_modifier = {
+							modifier = rubber_tappery_damaged_modifier
+							days = 90
+						}
+					}
+			    }
+				actor_effects = {
+					# Damage to raiding units
+					raid_damage_units = {
+						plane_loss = 0.65
+						ratio = yes
+					}
+
+					# XP etc
+					raid_add_unit_experience = 0.1
+				}
+				visual_effect = {
+					entity = "air_raids_2_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+			    victim_effects = {
+					# Damage to Target
+					var:target_state = {
+						add_dynamic_modifier = {
+							modifier = rubber_tappery_damaged_modifier
+							days = 180
+						}
+					}
+			    }
+				actor_effects = {
+					# Damage to raiding units
+					raid_damage_units = {
+						plane_loss = 0.25
+						ratio = yes
+					}
+
+					# XP etc
+					raid_add_unit_experience = 0.2
+
+					var:actor_country = {
+						air_experience = 10
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+			    victim_effects = {
+					# Damage to Target
+					var:target_state = {
+						add_dynamic_modifier = {
+							modifier = rubber_tappery_critically_damaged_modifier
 							days = 360
 						}
 					}

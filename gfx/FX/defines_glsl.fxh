@@ -128,7 +128,7 @@ float3x3 CastTo3x3( in float4x4 M )
 
 float atan2(float y, float x)
 {
-	return atan(x, y); // Should x/y be flipped like this? Google thinks it should...
+	return atan(y, x); // well whatever you googled was wrong
 }
 
 float round(float x)
