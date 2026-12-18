@@ -1,0 +1,379 @@
+scripted_gui = {
+	eaw_AET_book = {
+		window_name = AET_book_gui
+		visible = {
+			has_country_flag = AET_HLDV_active
+			has_country_flag = AET_book_open
+		}
+		dirty = AET_HLDV_dirty
+		dynamic_lists = {
+			book_stratagem_left = {
+				array = AET_HLDV_stratagem_left_display
+				entry_container = AET_book_stratagem
+				index = i
+				value = j
+			}
+			book_stratagem_right = {
+				array = AET_HLDV_stratagem_right_display
+				entry_container = AET_book_stratagem
+				index = i
+				value = j
+			}
+			stratagems_code_grid = {
+				entry_container = AET_book_stratagem_code_entry
+				array = AET_HLDV_stratagem_code_list_@var:j
+				index = k
+				value = l
+			}
+		}
+		effects = {
+			flip_page_backward_click = {			
+				if = {
+					limit = {
+						check_variable = { AET_book_current_page = 1 }
+					}
+					set_variable = { AET_book_frame = 1 }
+				}
+				# Alternate between variations of open book sprites
+				else_if = {
+					limit = {
+						check_variable = { AET_book_frame = 2 }
+					}
+					set_variable = { AET_book_frame = 3 }
+				}
+				else = {
+					set_variable = { AET_book_frame = 2 }
+				}
+
+				scoped_sound_effect = "HIE_journal_flips"
+				set_variable = { AET_book_prev_page = AET_book_current_page }
+				add_to_variable = { AET_book_current_page = -1 }
+
+				# Change which spell is being displayed
+				AET_book_update_page_gridbox = yes
+
+				# Reset currently pressed buttons
+				clear_array = AET_HLDV_current_arrows
+				AET_HLDV_highlight = yes
+				
+				add_to_variable = { AET_HLDV_dirty = 0.001 }
+			}
+			flip_page_forward_click = {
+				# Alternate between variations of open book sprites
+				if = {
+					limit = {
+						check_variable = { AET_book_frame = 2 }
+					}
+					set_variable = { AET_book_frame = 3 }
+				}
+				else = {
+					set_variable = { AET_book_frame = 2 }
+				}
+
+				if = {
+					limit = {
+						check_variable = { AET_book_frame = 1 }
+					}
+					scoped_sound_effect = "HIE_journal_open"
+				}
+				else = {
+					scoped_sound_effect = "HIE_journal_flips"
+				}
+				set_variable = { AET_book_prev_page = AET_book_current_page }
+				add_to_variable = { AET_book_current_page = 1 }
+
+				# Change which spell is being displayed
+				AET_book_update_page_gridbox = yes
+
+				# Reset currently pressed buttons
+				clear_array = AET_HLDV_current_arrows
+				AET_HLDV_highlight = yes
+				
+				add_to_variable = { AET_HLDV_dirty = 0.001 }
+			}
+			stratagem_natspirit_icon_dummy_click = {
+				effect_tooltip = {
+					meta_effect = {
+						text = {
+							AET_HLDV_effect_[INPUT] = yes
+						}
+						INPUT = "[?j]"
+					}
+				}
+			}
+		}
+		triggers = {
+			stratagem_tick_visible = {
+				meta_trigger = {
+					text = {
+						AET_HLDV_trigger_[INPUT] = yes
+					}
+					INPUT = "[?j]"
+				}
+			}
+			stratagem_cross_visible = {
+				meta_trigger = {
+					text = {
+						AET_HLDV_trigger_[INPUT] = no
+					}
+					INPUT = "[?j]"
+				}
+			}
+			stratagem_natspirit_icon_dummy_click_enabled = {
+				meta_trigger = {
+					text = {
+						AET_HLDV_trigger_[INPUT] = yes
+					}
+					INPUT = "[?j]"
+				}
+			}
+			cost_text_maar_visible = {
+				AET_is_in_maar_mode = yes
+				# Evil temp var hack
+				OR = {
+					AET_HLDV_cost_trigger = yes
+					always = yes
+				}
+			}
+			cost_text_maar_click_enabled = {
+				AET_HLDV_cost_trigger = yes
+			}
+			cost_text_trimmel_visible = {
+				AET_is_in_trimmel_mode = yes
+				# Evil temp var hack
+				OR = {
+					AET_HLDV_cost_trigger = yes
+					always = yes
+				}
+			}
+			cost_text_trimmel_click_enabled = {
+				AET_HLDV_cost_trigger = yes
+			}
+
+			flip_page_backward_visible = {
+				check_variable = { AET_book_current_page > 0 }
+			}
+			flip_page_forward_visible = {
+				set_temp_variable = { page_num = AET_HLDV_stratagem_list^num }
+				subtract_from_temp_variable = { page_num = 1 }
+				divide_temp_variable = { page_num = 2 }
+				check_variable = { AET_book_current_page < page_num }
+			}
+			code_arrow_icon_visible = {
+				if = {
+					limit = {
+						check_variable = { AET_HLDV_current_arrows^k = AET_HLDV_stratagem_code_list_@var:j^k }
+						all_of = {
+							array = AET_HLDV_stratagem_code_list_@var:j
+							index = check_i
+							value = check_v
+
+							if = {
+								limit = {
+									check_variable = { AET_HLDV_current_arrows^check_i > 0 }
+								}
+								check_variable = { check_v = AET_HLDV_current_arrows^check_i }
+							}
+						}
+						check_variable = { var = AET_HLDV_current_arrows^num value = AET_HLDV_stratagem_code_list_@var:j^num compare = less_than_or_equals }
+					}
+					set_temp_variable = { code_arrow_icon_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { code_arrow_icon_frame = 1 }
+				}
+			}
+		}
+		properties = {
+			book = {
+				frame = AET_book_frame
+			}
+			code_arrow_icon = {
+				frame = code_arrow_icon_frame
+				image = "GFX_AET_HLDV_key_small_[?l]"
+			}
+			stratagem_natspirit_icon = {
+				image = "GFX_idea_[AET_HLDV_get_stratagem_icon]"
+			}
+		}
+	}
+	eaw_AET_helldivers_gui = {
+		window_name = AET_helldivers_gui
+		context_type = decision_category
+		dirty = AET_HLDV_dirty
+		
+		effects = {
+			key_left_click = {
+				log = "AET Helldivers Reference: Left"
+				set_temp_variable = { temp_arrow_direction = 1 }
+				AET_HLDV_key_press = yes
+			}
+			key_up_click = {
+				log = "AET Helldivers Reference: Up"
+				set_temp_variable = { temp_arrow_direction = 2 }
+				AET_HLDV_key_press = yes
+			}
+			key_right_click = {
+				log = "AET Helldivers Reference: Right"
+				set_temp_variable = { temp_arrow_direction = 3 }
+				AET_HLDV_key_press = yes
+			}
+			key_down_click = {
+				log = "AET Helldivers Reference: Down"
+				set_temp_variable = { temp_arrow_direction = 4 }
+				AET_HLDV_key_press = yes
+			}
+			key_confirm_click = {
+				if = {
+					limit = {
+						check_variable = { AET_HLDV_current_arrows^num > 0 }
+					}
+					AET_HLDV_evaluate_sequence = yes
+				}
+			}
+			button_open_click = {
+				clr_country_flag = AET_arrows_show_1
+				set_country_flag = AET_book_open
+				add_to_variable = { AET_HLDV_dirty = 0.01 }
+			}
+			button_open_empty_click = {
+				clr_country_flag = AET_arrows_show_2
+				clr_country_flag = AET_book_open
+				clear_array = AET_HLDV_current_arrows
+				set_variable = { AET_book_frame = 1 }
+				set_variable = { AET_book_current_page = 0 }
+				clear_array = AET_HLDV_stratagem_left_display
+				clear_array = AET_HLDV_stratagem_right_display
+				add_to_variable = { AET_HLDV_dirty = 0.01 }
+			}
+			mini_clock_click = {
+				effect_tooltip = {
+					set_temp_variable = { current_idx = 1 }
+					AET_HLDV_mini_clock_recursive_function = yes
+				}
+			}
+		}
+		triggers = {
+			infobox_maarite_visible = {
+				AET_is_in_maar_mode = yes
+			}
+			infobox_trimmel_visible = {
+				AET_is_in_trimmel_mode = yes
+			}
+			button_open_visible = {
+				NOT = {
+					has_country_flag = AET_book_open
+				}
+			}
+			button_open_glow_visible = {
+				NOT = {
+					has_country_flag = AET_book_open
+				}
+			}
+			button_open_empty_visible = {
+				has_country_flag = AET_book_open
+			}
+			code_arrow_icon_click_enabled = {
+				all_of = {
+					array = AET_HLDV_stratagem_code_list_@var:j
+					index = check_i
+					value = check_v
+
+					if = {
+						limit = {
+							check_variable = { AET_HLDV_current_arrows^check_i > 0 }
+						}
+						check_variable = { check_v = AET_HLDV_current_arrows^check_i }
+					}
+				}
+				check_variable = { var = AET_HLDV_current_arrows^num value = AET_HLDV_stratagem_code_list_@var:j^num compare = less_than_or_equals }
+			}
+			key_left_click_enabled = {
+				check_variable = { AET_book_current_page > 0 }
+			}
+			key_up_click_enabled = {
+				check_variable = { AET_book_current_page > 0 }
+			}
+			key_right_click_enabled = {
+				check_variable = { AET_book_current_page > 0 }
+			}
+			key_down_click_enabled = {
+				check_variable = { AET_book_current_page > 0 }
+			}
+			key_confirm_bar_visible = {
+				has_country_flag = AET_maar_sacrifice
+			}
+			button_alert_visible = {
+				OR = {
+					has_country_flag = AET_arrows_show_1
+					has_country_flag = AET_arrows_show_2
+				}
+			}
+			mini_clock_visible = {
+				any_of = {
+					array = AET_HLDV_trimmel_timer_array_status
+					check_variable = { v = 1 }
+				}
+			}
+		}
+		properties = {
+			code_arrow_icon = {
+				frame = code_arrow_icon_frame
+				image = "GFX_AET_HLDV_key_small_[?l]"
+			}
+			key_left = {
+				frame = key_left_frame
+			}
+			key_up = {
+				frame = key_up_frame
+			}
+			key_right = {
+				frame = key_right_frame
+			}
+			key_down = {
+				frame = key_down_frame
+			}
+			key_confirm_bar = {
+				frame = AET_HLDV_cooldown_progress
+			}
+		}
+	}
+	eaw_AET_book_timer = {
+		window_name = AET_book_timer_window
+		context_type = player_context
+		dirty = AET_HLDV_dirty
+		parent_window_name = AET_book_gui
+
+		visible = {
+			check_variable = { AET_HLDV_trimmel_timer_array_status^AET_book_current_page = 1 }
+		}
+		properties = {
+			clock_circle = {
+				frame = AET_HLDV_trimmel_timer_array_frame_circle^AET_book_current_page
+			}
+			clock_dial = {
+				frame = AET_HLDV_trimmel_timer_array_frame_dial^AET_book_current_page
+			}
+		}
+		effects = {
+			clock_background_click = {
+				set_temp_variable = { temp_stratagem_id = AET_book_current_page }
+				multiply_temp_variable = { temp_stratagem_id = 2 }
+				subtract_from_temp_variable = { temp_stratagem_id = 1 }
+				effect_tooltip = {
+					meta_effect = {
+						text = {
+							AET_HLDV_effect_[INPUT]_ongoing = yes
+						}
+						INPUT = "[?AET_HLDV_stratagem_list^temp_stratagem_id]"
+					}
+				}
+			}
+		}
+		triggers = {
+			clock_background_visible = {
+				set_temp_variable = { temp_days_remaining = AET_HLDV_trimmel_timer_array^AET_book_current_page }
+			}
+		}
+	}
+}
