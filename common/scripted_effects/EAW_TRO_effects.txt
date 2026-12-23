@@ -689,38 +689,19 @@ TRO_drugs_recalculate_national_dynmod_values = {
 		start = 0
 		end = 5
 		value = v
-		if = {
-			limit = {
-				check_variable = { TRO_cartel_action_option^v = 1 }
-			}
-			set_temp_variable = {
-				pp = {
-					value = -0.05
-					multiply = { #pp_x
-						value = TRO_drugs_friendly_power_status^v
-						multiply = TRO_drugs_friendly_relations_status^v
-						divide = 10000
-					}
-				}
-			}
-		}
-		else = {
-			set_temp_variable = {
-				pp = {
-					value = 0.05
-					multiply = { #pp_x
-						value = 100
-						subtract = TRO_drugs_enemy_influence_status^v
-						divide = 100
-					}
-					multiply = { #pp_y
-						value = 100
-						subtract = TRO_drugs_enemy_control_status^v
-						divide = 100
-					}
-				}
-			}
-		}
+		set_temp_variable = { pp = { value = 0 if = { limit = { value = TRO_cartel_action_option^v equals = 1 } add = -0.05 multiply = { #pp_x
+			value = TRO_drugs_friendly_power_status^v
+			multiply = TRO_drugs_friendly_relations_status^v
+			divide = 10000
+		} } else = { add = 0.05 multiply = { #pp_x
+			value = 100
+			subtract = TRO_drugs_enemy_influence_status^v
+			divide = 100
+		} multiply = { #pp_y
+			value = 100
+			subtract = TRO_drugs_enemy_control_status^v
+			divide = 100
+		} } } }
 		add_to_variable = { TRO_drugs_national_pp_factor = pp }
 	}
 	set_variable = {
@@ -988,26 +969,13 @@ TRO_drugs_recalculate_national_dynmod_values = {
 }
 
 TRO_drugs_friendly_change_together = {
-	set_temp_variable = { temp_p_change = coeff }
 	set_temp_variable = {
 		temp_r_change = {
 			value = coeff
 			multiply = 1.3
-		}
+			if = { limit = { value = r_multiplier not_equals = 0 } multiply = r_multiplier } }
 	}
-	
-	if = {
-		limit = {
-			NOT = { check_variable = { p_multiplier = 0 } }
-		}
-		multiply_temp_variable = { temp_p_change = p_multiplier }
-	}
-	if = {
-		limit = {
-			NOT = { check_variable = { r_multiplier = 0 } }
-		}
-		multiply_temp_variable = { temp_r_change = r_multiplier }
-	}
+	set_temp_variable = { temp_p_change = { value = coeff if = { limit = { value = p_multiplier not_equals = 0 } multiply = p_multiplier } } }
 	
 	clear_variable = p_multiplier
 	clear_variable = r_multiplier
@@ -1098,38 +1066,20 @@ TRO_drugs_friendly_variables_change = {
 }
 
 TRO_drugs_enemy_change_together = {
-	set_temp_variable = { temp_i_change = coeff }
 	set_temp_variable = {
 		temp_c_change = {
 			value = coeff
 			multiply = 1.3
-		}
+			if = { limit = { value = c_multiplier not_equals = 0 } multiply = c_multiplier } }
 	}
+	
 	set_temp_variable = {
 		temp_a_change = {
 			value = coeff
 			multiply = 1.5
-		}
+			if = { limit = { value = a_multiplier not_equals = 0 } multiply = a_multiplier } }
 	}
-	
-	if = {
-		limit = {
-			NOT = { check_variable = { i_multiplier = 0 } }
-		}
-		multiply_temp_variable = { temp_i_change = i_multiplier }
-	}
-	if = {
-		limit = {
-			NOT = { check_variable = { c_multiplier = 0 } }
-		}
-		multiply_temp_variable = { temp_c_change = c_multiplier }
-	}
-	if = {
-		limit = {
-			NOT = { check_variable = { a_multiplier = 0 } }
-		}
-		multiply_temp_variable = { temp_a_change = a_multiplier }
-	}
+	set_temp_variable = { temp_i_change = { value = coeff if = { limit = { value = i_multiplier not_equals = 0 } multiply = i_multiplier } } }
 	
 	clear_variable = i_multiplier
 	clear_variable = c_multiplier
@@ -1286,8 +1236,7 @@ TRO_CTH_friendly_promise_protection_effect = {
 		limit = {
 			NOT = { check_variable = { selected_cartel = 2 } }
 		}
-		set_temp_variable = { enemy = 4 }
-		subtract_from_temp_variable = { enemy = temp_idx }
+		set_temp_variable = { enemy = { value = 4 subtract = temp_idx } }
 		set_temp_variable = { temp_idx = enemy }
 		set_temp_variable = { temp_r_change = -4.5 }
 		set_temp_variable = { temp_p_change = -3 }
