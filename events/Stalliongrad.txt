@@ -11330,44 +11330,104 @@ country_event = { #
 
 
 country_event = { # offer to see an exhibit
-	id = stalliongrad_karamelka_economy.6
-	immediate = { log = "[GetDateText]: [Root.GetName]: event stalliongrad_karamelka_economy.6" }
-	title = stalliongrad_karamelka_economy.6.t
-	desc = stalliongrad_karamelka_economy.6.d
-	picture = GFX_event_stg_red_army
+    id = stalliongrad_karamelka_economy.6
+    immediate = { log = "[GetDateText]: [Root.GetName]: event stalliongrad_karamelka_economy.6" }
+    title = stalliongrad_karamelka_economy.6.t
+    desc = stalliongrad_karamelka_economy.6.d
+    picture = GFX_event_stg_red_army
 
-	is_triggered_only = yes
-
-	option = { # yes
-		name = stalliongrad_karamelka_economy.6.a
-		add_tech_bonus = {
-			name = industry_bonus
-			uses = 2
-			bonus = 0.5
-			category = industry
+    is_triggered_only = yes
+	trigger = {
+		NOT = {
+			has_government = fascism
 		}
-		add_tech_bonus = {
-			name = electronics_bonus
-			uses = 2
-			bonus = 0.5
-			category = electronics
-		}
-		add_popularity = {
-			ideology = communism
-			popularity = 0.03
-		}
-		STG = { add_to_variable = { stg_sladkova_exhibit_showcase = 1 } }
-    }	
-	option = { # no
-		name = stalliongrad_karamelka_economy.6.b
+	}
+    option = { # yes
+        name = stalliongrad_karamelka_economy.6.a
 		ai_chance = {
-			base = 0
+			base = 5
+			modifier = {
+				factor = 25
+				has_government = communism
+			}
+
 		}
-    }	
+        add_tech_bonus = {
+            name = industry_bonus
+            uses = 2
+            bonus = 0.5
+            category = industry
+        }
+        add_tech_bonus = {
+            name = electronics_bonus
+            uses = 2
+            bonus = 0.5
+            category = electronics
+        }
+		IF = {
+			limit = {
+				ROOT = {
+					has_government = communism
+				}
+			}
+			add_popularity = {
+				ideology = communism
+				popularity = 0.1
+			}
+			add_political_power = 25
+		}
+        custom_effect_tooltip = stg_sladkova_tech_exhibit_triggered_tt
+        STG = { add_to_variable = { stg_sladkova_exhibit_showcase_attendant = 1 } }
+		set_country_flag = stg_sladkova_exhibit_accepted
+    }
+    option = { # no - we will not sponsor this rogue nation
+        name = stalliongrad_karamelka_economy.6.b
+        ai_chance = {
+            base = 1
+        }
+        IF = {
+            limit = {
+                ROOT = {
+                    has_government = communism
+                }
+            }
+            add_popularity = {
+                ideology = communism
+				popularity = -0.05
+            }
+			add_popularity = {
+				ideology = democratic
+				popularity = 0.02
+			}
+			add_popularity = {
+				ideology = neutrality
+				popularity = 0.03
+			}
+			add_political_power = -25
+        }
+		ELSE_IF = {
+			limit = {
+				OR = {
+					has_government = democratic
+					has_government = neutrality
+				}
+			}
+			add_political_power = 5
+			add_popularity = {
+				ideology = democratic
+				popularity = 0.01
+			}
+			add_popularity = {
+				ideology = neutrality
+				popularity = 0.02
+			}
+		}
+    }
 }
 
 news_event = { #todo - news event of major powers attending the stalliongrad technological exhibit. only fires if three major powers accepted. 
 	id = stalliongrad_karamelka_economy_news.1
+	immediate = { log = "[GetDateText]: [Root.GetName]: event stalliongrad_karamelka_economy_news.1" }
 	title = stalliongrad_karamelka_economy_news.1.t
 	desc = stalliongrad_karamelka_economy_news.1.desc
 	picture = GFX_report_event_generic
@@ -11376,7 +11436,7 @@ news_event = { #todo - news event of major powers attending the stalliongrad tec
 	trigger = {
 		STG = {
 			check_variable = {
-				var = stg_sladkova_exhibit_showcase
+				var = stg_sladkova_exhibit_showcase_attendant
 				value = 3
 				compare = greater_than_or_equals
 			}
@@ -11386,29 +11446,37 @@ news_event = { #todo - news event of major powers attending the stalliongrad tec
 		name = stalliongrad_karamelka_economy_news.1.a
 		trigger = {
 			NOT = {
-				tag = STG
+				has_country_flag = stg_sladkova_exhibit_accepted
 			}
-			NOT = {
-				has_war_with = STG
-			}
-			NOT = {
-				has_government = fascism
-			}
-		}
-		
+		}		
 	}
 	option = {
 		name = stalliongrad_karamelka_economy_news.1.b
-		trigger = { # todo - add reward based on how many nations say yes
-			tag = STG
-		}
-		
+		trigger = {
+			OR = {
+				is_in_faction_with = STG
+				has_country_flag = stg_sladkova_exhibit_accepted
+			}
+			NOT = {
+				has_war_with = STG
+				has_government = fascism
+			}	
+		}		
 	}
 	option = {
 		name = stalliongrad_karamelka_economy_news.1.c
 		trigger = {
-			has_government = fascism
+			tag = STG
 		}
+		set_temp_variable = { stg_sladkova_exhibit_reward = stg_sladkova_exhibit_showcase_attendant }
+		multiply_temp_variable = { stg_sladkova_exhibit_reward = 0.01 }
+		add_popularity = {
+			ideology = communism
+			popularity = stg_sladkova_exhibit_reward
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		multiply_temp_variable = { stg_sladkova_exhibit_reward = 1000 }
+		add_political_power = stg_sladkova_exhibit_reward
 	}
 }
 
