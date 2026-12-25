@@ -13,9 +13,7 @@ NDefines.NDiplomacy.PEACE_CONTEST_REFUND_FACTOR = { 1.0, 0.90, 0.80, 0.70, 0.60,
 NDefines.NDiplomacy.EQUIPMENT_PURCHASE_ACCEPTANCE_COMPETING_FACTIONS = 0
 NDefines.NDiplomacy.MARKET_ACCESS_ACCEPTANCE_COMPETING_FACTIONS = 0
 
-NDefines.NCountry.SPECIAL_FORCES_CAP_BASE = 0.1					-- Max ammount of special forces battalions is total number of non-special forces battalions multiplied by this and modified by a country modifier
 NDefines.NCountry.SPECIAL_FORCES_CAP_MIN = 32					-- You can have a minimum of this many special forces battalions, regardless of the number of non-special forces battalions you have, this can also be modified by a country modifier
-NDefines.NCountry.MAJOR_MIN_FACTORIES = 25 --default 35		-- need at least these many factories to become a major
 -- modifiers female_random_operative_chance female_random_army_leader_chance female_random_admiral_chance
 NDefines.NCountry.FEMALE_UNIT_LEADER_BASE_CHANCE = { 
     -- applies as a factor to female unit leader randomization
@@ -67,6 +65,7 @@ NDefines.NAI.DIPLOMACY_FACTION_GLOBAL_TENSION_FACTOR = 0.15
 NDefines.NAI.DIPLOMACY_FACTION_NEUTRALITY_PENALTY = 0.2
 NDefines.NAI.FASCISTS_ALLY_FASCISTS = -10
 NDefines.NAI.FASCISTS_BEFRIEND_FASCISTS = 0
+NDefines.NAI.AI_TASKFORCE_REQUIRED_RESERVE_RATIO = 0.05	-- Vanilla is 0.2. Fraction of required TF optimal composition held in reserve for reinforcement (rounded up per type)
 NDefines.NAI.SCREENS_TO_CAPITAL_RATIO = 3.0 -- Vanilla is 4.0, mostly AI stuff
 
 --NDefines.NAI.MANPOWER_FREE_USAGE_THRESHOLD = 600000			-- If AI has this much manpower he doesn't care about the percentage
@@ -153,15 +152,15 @@ NDefines.NAI.GARRISON_TEMPLATE_SCORE_MANPOWER_FACTOR = 0.4  -- formula is (templ
 NDefines.NAI.JOIN_ALLY_BASE_DESIRE = 50		-- exactly what it says (vanilla is 20)
 
 NDefines.NAI.MIN_FACTORIES_TO_WANT_TO_IMPORT = {  -- minimum number of civilian factories the AI must have to consider importing a resource - per strategic resource. Default 0, array -should- be updated with new resources, or if the order changes.
-		5, -- oil -- EAW increased because of outdated societies
-		0, -- aluminium
-		0, -- rubber
-		0, -- tungsten
-		0, -- steel
-		0, -- chromium
+		5, -- oil
+		5, -- aluminium
+		5, -- rubber
+		5, -- tungsten
+		5, -- steel
+		5, -- chromium
 		10, -- coal
-		0, -- crystals
-	}
+		5, -- crystals
+	} -- EAW increased all but coal because of minor gameplay
 
 NDefines.NOperatives.AGENCY_CREATION_FACTORIES = 3
 NDefines.NOperatives.AGENCY_UPGRADE_PER_OPERATIVE_SLOT = 4			-- Number of upgrade needed to unlock an additional operative slot
@@ -220,6 +219,8 @@ NDefines.NFactions.FACTION_INTELLIGENCE_ALLOWED_ADVISOR_TRAIT = {
 	"CHI_spymaster",
 	"AST_intelligence_director",
 	"AST_indomitable_scout",
+	"opportunistic_spymaster",
+	"well_connected_spymaster",
 	"head_of_intelligence_kirin",
 	"HEL_general_secretary",
 	"HEL_general_secretary_lar",
@@ -242,6 +243,7 @@ NDefines.NFactions.FACTION_INTELLIGENCE_ALLOWED_ADVISOR_TRAIT = {
 	"HYE_little_shadow_lar",
 	"HYE_little_shadow",
 	"TBK_AF_lightbringer_advisor",
-	"TBK_AF_lightbringer_advisor_expanded"
+	"TBK_AF_lightbringer_advisor_expanded",
+	"bother_builder_lar"
 }
 NDefines.NDoctrines.TRAINING_MASTERY_GAIN_FACTOR = 0.05 -- vanilla is 0.1

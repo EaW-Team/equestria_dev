@@ -1,0 +1,1011 @@
+AET_style_meter_update = {
+	hidden_effect = {
+		clamp_variable = {
+			var = AET_style_score
+			min = 0
+			max = 125
+		}
+		set_temp_variable = {
+			AET_style_score_temp_var = AET_style_score
+		}
+		### Weekly Manpower
+		multiply_temp_variable = {
+			AET_style_score_temp_var = 10
+		}
+		set_variable = {
+			AET_style_modifier_weekly_manpower_factor_var = AET_style_score_temp_var
+		}
+		### Stability/War Support factor
+		set_temp_variable = {
+			AET_style_score_temp_var = AET_style_score
+		}
+		multiply_temp_variable = {
+			AET_style_score_temp_var = 0.0025
+		}
+		set_variable = {
+			AET_style_modifier_planning_speed_factor_var = AET_style_score_temp_var
+		}
+		set_variable = {
+			AET_style_modifier_stability_factor_var = AET_style_score_temp_var
+		}
+		set_temp_variable = {
+			AET_style_score_temp_var = AET_style_score
+		}
+		multiply_temp_variable = {
+			AET_style_score_temp_var = 0.0015
+		}
+		set_variable = {
+			aet_style_modifier_speed_factor_var = AET_style_score_temp_var
+		}
+		force_update_dynamic_modifier = yes
+	}
+}
+
+AET_style_meter_add = {
+	custom_effect_tooltip = AET_add_style_score_tt
+	if = {
+		limit = {
+			check_variable = {
+				AET_style_score_add > -1
+			}
+		}
+		set_country_flag = AET_style_done_this_month
+	}
+	add_to_variable = {
+		AET_style_score = AET_style_score_add
+	}
+	clamp_variable = {
+		var = AET_style_score
+		min = 0
+		max = 125
+	}
+	AET_style_meter_update = yes
+}
+
+# Helldivers GUI
+
+AET_HLDV_start = {
+	set_country_flag = AET_arrows_show_1
+	set_country_flag = AET_arrows_show_2
+
+	clear_array = AET_HLDV_current_arrows
+	for_each_loop = {
+		array = AET_HLDV_stratagem_list
+		clear_array = AET_HLDV_stratagem_code_list_@var:v
+	}
+	clear_array = AET_HLDV_stratagem_list
+
+	set_country_flag = AET_HLDV_active
+
+	# Dummy
+	add_to_array = { AET_HLDV_stratagem_list = 0 }
+	add_to_array = { AET_HLDV_stratagem_code_list_0 = 5 }
+	add_to_array = { AET_HLDV_stratagem_code_list_0 = 5 }
+	add_to_array = { AET_HLDV_stratagem_code_list_0 = 5 }
+	add_to_array = { AET_HLDV_stratagem_code_list_0 = 5 }
+	add_to_array = { AET_HLDV_stratagem_code_list_0 = 5 }
+
+	if = {
+		limit = {
+			AET_is_in_trimmel_mode = yes
+		}
+		# Page based system
+		resize_array = { array = AET_HLDV_trimmel_timer_array size = 5 value = 0 }
+		resize_array = { array = AET_HLDV_trimmel_timer_array_max size = 5 value = 0 }
+		resize_array = { array = AET_HLDV_trimmel_timer_array_status size = 5 value = 0 }
+		resize_array = { array = AET_HLDV_trimmel_timer_array_frame_clock size = 5 value = 0 }
+		resize_array = { array = AET_HLDV_trimmel_timer_array_frame_dial size = 5 value = 0 }
+	}
+
+	if = {
+		limit = {
+			AET_is_in_maar_mode = yes
+		}
+		custom_effect_tooltip = AET_HLDV_activate_CET_maar
+	}
+	else_if = {
+		limit = {
+			AET_is_in_trimmel_mode = yes
+		}
+		custom_effect_tooltip = AET_HLDV_activate_CET_trimmels
+	}
+	add_to_variable = { AET_HLDV_dirty = 0.001 }
+}
+
+
+AET_book_update_page_gridbox = {
+	# f(n) = 2n - 1
+	set_variable = { AET_book_left_stratagem_id = AET_book_current_page }
+	multiply_variable = { AET_book_left_stratagem_id = 2 }
+	subtract_from_variable = { AET_book_left_stratagem_id = 1 }
+
+	# f(n) = 2n
+	set_variable = { AET_book_right_stratagem_id = AET_book_current_page }
+	multiply_variable = { AET_book_right_stratagem_id = 2 }
+	
+	clear_array = AET_HLDV_stratagem_left_display
+	clear_array = AET_HLDV_stratagem_right_display
+	if = {
+		limit = {
+			NOT = {
+				check_variable = { AET_HLDV_stratagem_list^AET_book_left_stratagem_id = 0 }
+			}
+		}
+		add_to_array = { AET_HLDV_stratagem_left_display = AET_HLDV_stratagem_list^AET_book_left_stratagem_id }
+	}
+	if = {
+		limit = {
+			NOT = {
+				check_variable = { AET_HLDV_stratagem_list^AET_book_right_stratagem_id = 0 }
+			}
+		}
+		add_to_array = { AET_HLDV_stratagem_right_display = AET_HLDV_stratagem_list^AET_book_right_stratagem_id }
+	}
+}
+
+AET_HLDV_key_press = {
+	add_to_array = { AET_HLDV_current_arrows = temp_arrow_direction }
+	set_variable = { AET_HLDV_last_arrow_direction = temp_arrow_direction }
+
+	AET_HLDV_highlight = yes
+
+	# log = "Left code"
+	# set_temp_variable = { temp_j = AET_HLDV_stratagem_list^AET_book_left_stratagem_id }
+	# for_each_loop = {
+	# 	array = AET_HLDV_stratagem_code_list_@var:temp_j
+	# 	log = "[?v]"
+	# }
+	# log = "---"
+	# log = "Right code"
+	# set_temp_variable = { temp_j = AET_HLDV_stratagem_list^AET_book_left_stratagem_id }
+	# for_each_loop = {
+	# 	array = AET_HLDV_stratagem_code_list_@var:temp_j
+	# 	log = "[?v]"
+	# }
+	# log = "---"
+	# log = "Current arrows"
+	# for_each_loop = {
+	# 	array = AET_HLDV_current_arrows
+	# 	log = "[?v]"
+	# }
+
+	# if = {
+	# 	limit = {
+	# 		set_temp_variable = { check_j = AET_HLDV_stratagem_list^AET_book_left_stratagem_id }
+	# 		all_of = {
+	# 			array = AET_HLDV_stratagem_code_list_@var:check_j
+	# 			index = check_i
+	# 			value = check_v
+
+	# 			if = {
+	# 				limit = {
+	# 					check_variable = { AET_HLDV_current_arrows^check_i > 0 }
+	# 				}
+	# 				check_variable = { check_v = AET_HLDV_current_arrows^check_i }
+	# 			}
+	# 		}
+	# 	}
+	# 	log = "left evaluated as match"
+	# }
+	# else = {
+	# 	log = "left evaluated as mismatch"
+	# }
+
+	# if = {
+	# 	limit = {
+	# 		set_temp_variable = { check_j = AET_HLDV_stratagem_list^AET_book_right_stratagem_id }
+	# 		all_of = {
+	# 			array = AET_HLDV_stratagem_code_list_@var:check_j
+	# 			index = check_i
+	# 			value = check_v
+
+	# 			if = {
+	# 				limit = {
+	# 					check_variable = { AET_HLDV_current_arrows^check_i > 0 }
+	# 				}
+	# 				check_variable = { check_v = AET_HLDV_current_arrows^check_i }
+	# 			}
+	# 		}
+	# 	}
+	# 	log = "right evaluated as match"
+	# }
+	# else = {
+	# 	log = "left evaluated as mismatch"
+	# }
+
+	if = {
+		limit = {
+			OR = {
+				# Reset if number reaches 6
+				check_variable = { AET_HLDV_current_arrows^num = 6 }
+				# Reset if current code doesn't match either the left or the right
+				AND = {
+					NOT = {
+						set_temp_variable = { check_j = AET_HLDV_stratagem_list^AET_book_left_stratagem_id }
+						all_of = {
+							array = AET_HLDV_stratagem_code_list_@var:check_j
+							index = check_i
+							value = check_v
+
+							if = {
+								limit = {
+									check_variable = { AET_HLDV_current_arrows^check_i > 0 }
+								}
+								check_variable = { check_v = AET_HLDV_current_arrows^check_i }
+							}
+						}
+					}
+					NOT = {
+						set_temp_variable = { check_j = AET_HLDV_stratagem_list^AET_book_right_stratagem_id }
+						all_of = {
+							array = AET_HLDV_stratagem_code_list_@var:check_j
+							index = check_i
+							value = check_v
+
+							if = {
+								limit = {
+									check_variable = { AET_HLDV_current_arrows^check_i > 0 }
+								}
+								check_variable = { check_v = AET_HLDV_current_arrows^check_i }
+							}
+						}
+					}
+				}
+			}
+		}
+		clear_array = AET_HLDV_current_arrows
+		clear_variable = AET_HLDV_last_arrow_direction
+		AET_HLDV_highlight = yes
+	}
+	add_to_variable = { AET_HLDV_dirty = 0.001 }
+}
+
+AET_HLDV_evaluate_sequence = {
+	for_each_loop = {
+		array = AET_HLDV_stratagem_list
+		index = effect_i
+		value = effect_j
+		break = b
+
+		if = {
+			limit = {
+				all_of = {
+					array = AET_HLDV_stratagem_code_list_@var:effect_j
+					index = effect_k
+					value = effect_l
+
+					check_variable = { effect_l = AET_HLDV_current_arrows^effect_k }
+				}
+				check_variable = { var = AET_HLDV_current_arrows^num value = AET_HLDV_stratagem_code_list_@var:effect_j^num compare = less_than_or_equals }
+			}
+			# I'm going to hell
+			if = {
+				limit = {
+					meta_trigger = {
+						text = {
+							AET_HLDV_trigger_[INPUT] = yes
+						}
+						INPUT = "[?effect_j]"
+					}
+				}
+				meta_effect = {
+					text = {
+						AET_HLDV_effect_[INPUT] = yes
+					}
+					INPUT = "[?effect_j]"
+				}
+				scoped_sound_effect = squish_sound
+				clear_array = AET_HLDV_current_arrows
+				clear_variable = AET_HLDV_last_arrow_direction
+				AET_HLDV_highlight = yes
+
+				set_temp_variable = { b = 1 }
+			}
+		}
+	}
+	add_to_variable = { AET_HLDV_dirty = 0.001 }
+}
+
+AET_HLDV_highlight = {
+	if = {
+		limit = {
+			check_variable = { AET_HLDV_last_arrow_direction = 1 }
+		}
+		set_variable = { key_left_frame = 2 }
+		set_variable = { key_up_frame = 1 }
+		set_variable = { key_right_frame = 1 }
+		set_variable = { key_down_frame = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { AET_HLDV_last_arrow_direction = 2 }
+		}
+		set_variable = { key_left_frame = 1 }
+		set_variable = { key_up_frame = 2 }
+		set_variable = { key_right_frame = 1 }
+		set_variable = { key_down_frame = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { AET_HLDV_last_arrow_direction = 3 }
+		}
+		set_variable = { key_left_frame = 1 }
+		set_variable = { key_up_frame = 1 }
+		set_variable = { key_right_frame = 2 }
+		set_variable = { key_down_frame = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { AET_HLDV_last_arrow_direction = 4 }
+		}
+		set_variable = { key_left_frame = 1 }
+		set_variable = { key_up_frame = 1 }
+		set_variable = { key_right_frame = 1 }
+		set_variable = { key_down_frame = 2 }
+	}
+	else = {
+		set_variable = { key_left_frame = 1 }
+		set_variable = { key_up_frame = 1 }
+		set_variable = { key_right_frame = 1 }
+		set_variable = { key_down_frame = 1 }
+	}
+}
+
+AET_HLDV_trimmel_daily_pulse = {
+	for_each_loop = {
+		array = AET_HLDV_trimmel_timer_array
+		if = {
+			limit = {
+				check_variable = { AET_HLDV_trimmel_timer_array^i > 0 }
+				check_variable = { AET_HLDV_trimmel_timer_array_status^i = 1 }
+				log = "First check, i: [?i]"
+				log = "AET_HLDV_trimmel_timer_array^i: [?AET_HLDV_trimmel_timer_array^i]"
+				log = "AET_HLDV_trimmel_timer_array_status^i: [?AET_HLDV_trimmel_timer_array_status^i]"
+			}
+			subtract_from_variable = { AET_HLDV_trimmel_timer_array^i = 1 }
+
+			# rescale for frames = raw * ( 100 / max )
+			set_temp_variable = { temp_timer_calc = AET_HLDV_trimmel_timer_array^i }
+			multiply_temp_variable = { temp_timer_calc = 100 }
+			divide_temp_variable = { temp_timer_calc = AET_HLDV_trimmel_timer_array_max^i }
+
+			set_variable = { AET_HLDV_trimmel_timer_array_frame_dial^i = temp_timer_calc }
+			set_variable = { AET_HLDV_trimmel_timer_array_frame_circle^i = 100 }
+			subtract_from_variable = { AET_HLDV_trimmel_timer_array_frame_circle^i = temp_timer_calc }
+		}
+		else_if = {
+			limit = {
+				check_variable = { AET_HLDV_trimmel_timer_array_status^i = 1 }
+				log = "Second check, i: [?i]"
+				log = "AET_HLDV_trimmel_timer_array_status^i: [?AET_HLDV_trimmel_timer_array_status^i]"
+			}
+			# ongoing effect is attached to the init stratagem
+			set_temp_variable = { temp_stratagem_id = i }
+			multiply_temp_variable = { temp_stratagem_id = 2 }
+			subtract_from_temp_variable = { temp_stratagem_id = 1 }
+			meta_effect = {
+				text = {
+					AET_HLDV_effect_[INPUT]_ongoing = yes
+				}
+				INPUT = "[?AET_HLDV_stratagem_list^temp_stratagem_id]"
+			}
+			set_variable = { AET_HLDV_trimmel_timer_array^i = AET_HLDV_trimmel_timer_array_max^i }
+			set_variable = { AET_HLDV_trimmel_timer_array_frame_circle^i = 0 }
+			set_variable = { AET_HLDV_trimmel_timer_array_frame_dial^i = 100 }
+		}
+	}
+	add_to_variable = { AET_HLDV_dirty = 0.001 }
+}
+
+# When you explicitly want two spells to be next to each other, add a dummy entry to skip an odd page
+AET_HLDV_check_for_odd = {
+	if = {
+		limit = {
+			set_temp_variable = { temp_count = AET_HLDV_stratagem_list^num }
+			subtract_from_temp_variable = { temp_count = 1 }
+			modulo_temp_variable = { temp_count = 2 }
+			check_variable = { temp_count = 1 }
+		}
+		add_to_array = { AET_HLDV_stratagem_list = 0 }
+	}
+}
+
+# args: `temp_spell_id`, `temp_stratagem_sequence`
+AET_HLDV_add_to_spell_list = {
+	if = {
+		limit = {
+			NOT = {
+				has_country_flag = AET_HLDV_active
+			}
+		}
+		AET_HLDV_start = yes
+	}
+	add_to_array = { AET_HLDV_stratagem_list = temp_spell_id }
+	while_loop_effect = {
+		limit = { check_variable = { temp_stratagem_sequence > 0 } }
+		set_temp_variable = { temp_current = temp_stratagem_sequence }
+		modulo_temp_variable = { temp_current = 10 }
+		log = "temp_current: [?temp_current] is inputted"
+		meta_effect = {
+			text = {
+				add_to_array = { array = AET_HLDV_stratagem_code_list_[INPUT] value = temp_current index = 0 }
+			}
+			INPUT = "[?temp_spell_id]"
+		}
+
+		divide_temp_variable = { temp_stratagem_sequence = 10 }
+		subtract_from_temp_variable = { temp_stratagem_sequence = 0.5 }
+		round_temp_variable = temp_stratagem_sequence
+	}
+
+	add_to_variable = { AET_HLDV_dirty = 0.001 }
+}
+
+## Maar spells
+AET_HLDV_init_maar_cooldown = {
+	set_country_flag = { flag = AET_maar_sacrifice days = 120 value = 1 }
+	set_variable = { AET_HLDV_days_remaining = 120 }
+}
+
+# AET_ruin_engines
+AET_HLDV_effect_3 = {
+	log = "AET_HLDV_effect_3 executed"
+	add_political_power = -75
+	save_current_manpower = yes
+	random_controlled_state = {
+		limit = {
+			state_population > 100
+		}
+		add_manpower = -100
+	}
+	restore_previous_manpower = yes
+
+	if = {
+		limit = {
+			has_war = no
+		}
+		custom_effect_tooltip = AET_HLDV_every_enemy_country_scope
+		effect_tooltip = {
+			if = {
+				limit = {
+					AET = {
+						has_completed_focus = AET_maars_mission
+					}
+				}
+				add_timed_idea = { idea = AET_maar_car_curse days = 120 }
+			}
+			else = {
+				add_timed_idea = { idea = AET_maar_car_curse days = 60 }
+			}
+		}
+	}
+	else = {
+		every_enemy_country = {
+			if = {
+				limit = {
+					AET = {
+						has_completed_focus = AET_maars_mission
+					}
+				}
+				add_timed_idea = { idea = AET_maar_car_curse days = 120 }
+			}
+			else = {
+				add_timed_idea = { idea = AET_maar_car_curse days = 60 }
+			}
+			hidden_effect = { scoped_sound_effect = "magicspell" country_event = greifwald.63 }
+		}
+	}
+	AET_HLDV_init_maar_cooldown = yes
+}
+
+# AET_revolutionary_fervor_spell
+AET_HLDV_effect_4 = {
+	log = "AET_HLDV_effect_4 executed"
+	add_political_power = -75
+	save_current_manpower = yes
+	random_controlled_state = {
+		limit = {
+			state_population > 100
+		}
+		add_manpower = -100
+	}
+	restore_previous_manpower = yes
+	if = {
+		limit = {
+			has_war = no
+		}
+		custom_effect_tooltip = AET_HLDV_every_enemy_country_scope
+		effect_tooltip = {
+			if = {
+				limit = {
+					AET = {
+						has_completed_focus = AET_maars_mission
+					}
+				}
+				add_timed_idea = { idea = AET_maar_revolutionary_fervor days = 100 }
+			}
+			else = {
+				add_timed_idea = { idea = AET_maar_revolutionary_fervor days = 50 }
+			}
+		}
+	}
+	else = {
+		every_enemy_country = {
+			if = {
+				limit = {
+					AET = {
+						has_completed_focus = AET_maars_mission
+					}
+				}
+				add_timed_idea = { idea = AET_maar_revolutionary_fervor days = 100 }
+			}
+			else = {
+				add_timed_idea = { idea = AET_maar_revolutionary_fervor days = 50 }
+			}
+			hidden_effect = { scoped_sound_effect = "magicspell" country_event = greifwald.63 }
+		}
+	}
+	AET_HLDV_init_maar_cooldown = yes
+}
+
+# AET_fell_wind_spell
+AET_HLDV_effect_5 = {
+	log = "AET_HLDV_effect_5 executed"
+	add_political_power = -75
+	save_current_manpower = yes
+	random_controlled_state = {
+		limit = {
+			state_population > 100
+		}
+		add_manpower = -100
+	}
+	restore_previous_manpower = yes
+	if = {
+		limit = {
+			has_war = no
+		}
+		custom_effect_tooltip = AET_HLDV_every_enemy_country_scope
+		effect_tooltip = {
+			if = {
+				limit = {
+					AET = {
+						has_completed_focus = AET_maars_mission
+					}
+				}
+				add_timed_idea = { idea = AET_maar_fell_wind days = 140 }
+			}
+			else = {
+				add_timed_idea = { idea = AET_maar_fell_wind days = 70 }
+			}
+		}
+	}
+	else = {
+		every_enemy_country = {
+			if = {
+				limit = {
+					AET = {
+						has_completed_focus = AET_maars_mission
+					}
+				}
+				add_timed_idea = { idea = AET_maar_fell_wind days = 140 }
+			}
+			else = {
+				add_timed_idea = { idea = AET_maar_fell_wind days = 70 }
+			}
+			hidden_effect = { scoped_sound_effect = "magicspell" country_event = greifwald.63 }
+		}
+	}
+	AET_HLDV_init_maar_cooldown = yes
+}
+
+# AET_black_blood_spell
+AET_HLDV_effect_6 = {
+	log = "AET_HLDV_effect_6 executed"
+	add_political_power = -75
+	save_current_manpower = yes
+	random_controlled_state = {
+		limit = {
+			state_population > 100
+		}
+		add_manpower = -100
+	}
+	restore_previous_manpower = yes
+	if = {
+		limit = {
+			has_war = no
+		}
+		custom_effect_tooltip = AET_HLDV_every_enemy_country_scope
+		effect_tooltip = {
+			if = {
+				limit = {
+					AET = {
+						has_completed_focus = AET_maars_mission
+					}
+				}
+				add_timed_idea = { idea = AET_maar_black_blood days = 100 }
+			}
+			else = {
+				add_timed_idea = { idea = AET_maar_black_blood days = 50 }
+			}
+		}
+	}
+	every_enemy_country = {
+		if = {
+			limit = {
+				AET = {
+					has_completed_focus = AET_maars_mission
+				}
+			}
+			add_timed_idea = { idea = AET_maar_black_blood days = 100 }
+		}
+		else = {
+			add_timed_idea = { idea = AET_maar_black_blood days = 50 }
+		}
+		hidden_effect = { scoped_sound_effect = "magicspell" country_event = greifwald.63 }
+	}
+	AET_HLDV_init_maar_cooldown = yes
+}
+
+# AET_black_blood_spell_us
+AET_HLDV_effect_7 = {
+	log = "AET_HLDV_effect_7 executed"
+	add_political_power = -75
+	save_current_manpower = yes
+	random_controlled_state = {
+		limit = {
+			state_population > 100
+		}
+		add_manpower = -100
+	}
+	restore_previous_manpower = yes
+	if = {
+		limit = {
+			AET = {
+				has_completed_focus = AET_maars_mission
+			}
+		}
+		add_timed_idea = { idea = AET_maar_black_blood days = 100 }
+	}
+	else = {
+		add_timed_idea = { idea = AET_maar_black_blood days = 50 }
+	}
+	hidden_effect = { scoped_sound_effect = "magicspell" }
+	AET_HLDV_init_maar_cooldown = yes
+}
+
+# AET_factory_broke_spell
+AET_HLDV_effect_8 = {
+	log = "AET_HLDV_effect_8 executed"
+	add_political_power = -75
+	save_current_manpower = yes
+	random_controlled_state = {
+		limit = {
+			state_population > 100
+		}
+		add_manpower = -100
+	}
+	restore_previous_manpower = yes
+	if = {
+		limit = {
+			has_war = no
+		}
+		custom_effect_tooltip = AET_HLDV_every_enemy_country_scope
+		effect_tooltip = {
+			if = {
+				limit = {
+					AET = {
+						has_completed_focus = AET_maars_mission
+					}
+				}
+				add_timed_idea = { idea = AET_maar_factory_broke days = 100 }
+			}
+			else = {
+				add_timed_idea = { idea = AET_maar_factory_broke days = 50 }
+			}
+		}
+	}
+	every_enemy_country = {
+		if = {
+			limit = {
+				AET = {
+					has_completed_focus = AET_maars_mission
+				}
+			}
+			add_timed_idea = { idea = AET_maar_factory_broke days = 100 }
+		}
+		else = {
+			add_timed_idea = { idea = AET_maar_factory_broke days = 50 }
+		}
+		hidden_effect = { scoped_sound_effect = "magicspell" country_event = greifwald.63 }
+	}
+	AET_HLDV_init_maar_cooldown = yes
+}
+
+AET_debug_add_all_maar_spells = {
+	set_country_flag = AET_HLDV_maar_debug
+	
+	# AET_ruin_engines
+	set_temp_variable = { temp_spell_id = 3 }
+	set_temp_variable = { temp_stratagem_sequence = 33421 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_revolutionary_fervor_spell
+	set_temp_variable = { temp_spell_id = 4 }
+	set_temp_variable = { temp_stratagem_sequence = 41331 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_fell_wind_spell
+	set_temp_variable = { temp_spell_id = 5 }
+	set_temp_variable = { temp_stratagem_sequence = 12344 }
+	AET_HLDV_add_to_spell_list = yes
+
+	AET_HLDV_check_for_odd = yes
+	
+	# AET_black_blood_spell
+	set_temp_variable = { temp_spell_id = 6 }
+	set_temp_variable = { temp_stratagem_sequence = 33413 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_black_blood_spell_us
+	set_temp_variable = { temp_spell_id = 7 }
+	set_temp_variable = { temp_stratagem_sequence = 33213 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_factory_broke_spell
+	set_temp_variable = { temp_spell_id = 8 }
+	set_temp_variable = { temp_stratagem_sequence = 23241 }
+	AET_HLDV_add_to_spell_list = yes
+}
+
+## Trimmel's Stratagems
+# args: `temp_timer`
+AET_HLDV_init_trimmel_timer = {
+	# page based system
+	set_variable = { AET_HLDV_trimmel_timer_array^AET_book_current_page = temp_timer }
+	set_variable = { AET_HLDV_trimmel_timer_array_max^AET_book_current_page = temp_timer }
+	set_variable = { AET_HLDV_trimmel_timer_array_status^AET_book_current_page = 1 }
+	set_variable = { AET_HLDV_trimmel_timer_array_frame_circle^AET_book_current_page = 0 }
+	set_variable = { AET_HLDV_trimmel_timer_array_frame_dial^AET_book_current_page = 100 }
+}
+
+AET_HLDV_deactivate_trimmel_timer = {
+	set_variable = { AET_HLDV_trimmel_timer_array^AET_book_current_page = 0 }
+	set_variable = { AET_HLDV_trimmel_timer_array_max^AET_book_current_page = 0 }
+	set_variable = { AET_HLDV_trimmel_timer_array_status^AET_book_current_page = 0 }
+	set_variable = { AET_HLDV_trimmel_timer_array_frame_circle^AET_book_current_page = 0 }
+	set_variable = { AET_HLDV_trimmel_timer_array_frame_dial^AET_book_current_page = 100 }
+}
+
+AET_HLDV_mini_clock_recursive_function = {
+	if = {
+		limit = {
+			check_variable = { current_idx < 5 }
+		}
+
+		if = {
+			limit = {
+				check_variable = { AET_HLDV_trimmel_timer_array_status^current_idx = 1 }
+			}
+			# f(n) = 2n - 1
+			set_temp_variable = { temp_id = current_idx }
+			multiply_temp_variable = { temp_id = 2 }
+			subtract_from_temp_variable = { temp_id = 1 }
+			custom_effect_tooltip = AET_HLDV_mini_clock_tt_entry
+			meta_effect = {
+				text = {
+					AET_HLDV_effect_[INPUT]_ongoing = yes
+				}
+				INPUT = "[?AET_HLDV_stratagem_list^temp_id]"
+			}
+		}
+		add_to_temp_variable = { current_idx = 1 }
+		AET_HLDV_mini_clock_recursive_function = yes
+	}
+}
+
+# AET_strat_ammo_stockpile
+AET_HLDV_effect_1 = {
+	log = "AET_HLDV_effect_1 executed"
+	add_political_power = -25
+	add_timed_idea = { idea = AET_strat_ammo_stockpile_idea days = 90 }
+}
+
+# AET_strat_ammo_use
+AET_HLDV_effect_2 = {
+	log = "AET_HLDV_effect_2 executed"
+	add_political_power = -50
+	add_timed_idea = { idea = AET_strat_ammo_usage_idea days = 30 }
+	clr_country_flag = AET_ammo_stockpiled
+}
+
+# AET_strat_opioid_start
+AET_HLDV_effect_9 = {
+	log = "AET_HLDV_effect_9 executed"
+	add_political_power = -60
+	if = {
+		limit = {
+			has_war = no
+		}
+		custom_effect_tooltip = AET_HLDV_every_enemy_country_scope
+		effect_tooltip = {
+			add_ideas = AET_strat_opioids_idea
+		}
+	}
+	every_enemy_country = {
+		add_ideas = AET_strat_opioids_idea
+		hidden_effect = { country_event = { id = greifwald.28 } }
+	}
+	set_country_flag = AET_opioids_active
+	set_temp_variable = { temp_timer = 30 }
+	AET_HLDV_init_trimmel_timer = yes
+}
+
+AET_HLDV_effect_9_ongoing = {
+	log = "AET_HLDV_effect_9_ongoing executed"
+	add_political_power = -45
+}
+
+# AET_strat_opioid_run
+AET_HLDV_effect_10 = {
+	log = "AET_HLDV_effect_10 executed"
+	add_political_power = -10
+	if = {
+		limit = {
+			has_war = no
+		}
+		custom_effect_tooltip = AET_HLDV_every_enemy_country_scope
+		effect_tooltip = {
+			remove_ideas = AET_strat_opioids_idea
+		}
+	}
+	every_enemy_country = {
+		remove_ideas = AET_strat_opioids_idea
+	}
+	clr_country_flag = AET_opioids_active
+	AET_HLDV_deactivate_trimmel_timer = yes
+}
+
+# AET_strat_drugs_start
+AET_HLDV_effect_11 = {
+	log = "AET_HLDV_effect_11 executed"
+	add_political_power = -60
+	effect_tooltip = {
+		add_dynamic_modifier = { modifier = AET_drugs_idea_dummy_tooltip }
+	}
+	hidden_effect = {
+		set_variable = { AET_drugs_stats = 0.16 }
+		add_dynamic_modifier = { modifier = AET_drugs_idea }
+	}
+	set_temp_variable = { temp_timer = 182 }
+	AET_HLDV_init_trimmel_timer = yes
+	custom_effect_tooltip = AET_HLDV_effect_11_tooltip
+}
+
+AET_HLDV_effect_11_ongoing = {
+	log = "AET_HLDV_effect_11 executed"
+	custom_effect_tooltip = AET_HLDV_effect_11_ongoing_halfing
+	divide_variable = { AET_drugs_stats = 2 }
+	if = {
+		limit = {
+			check_variable = {
+				AET_drugs_stats < 0.01
+			}
+		}
+		set_variable = { AET_drugs_stats = 0.00 }
+	}
+}
+
+# AET_strat_drugs_run
+AET_HLDV_effect_12 = {
+	log = "AET_HLDV_effect_12 executed"
+	add_political_power = -10
+	remove_dynamic_modifier = { modifier = AET_drugs_idea }
+	add_timed_idea = { idea = AET_strat_drug_withdrawal_idea days = 365 }
+	AET_HLDV_deactivate_trimmel_timer = yes
+}
+
+# AET_strat_construction_start
+AET_HLDV_effect_13 = {
+	log = "AET_HLDV_effect_13 executed"
+	add_political_power = -25
+	add_ideas = AET_strat_construction_run
+}
+
+# AET_strat_construction_stop
+AET_HLDV_effect_14 = {
+	log = "AET_HLDV_effect_14 executed"
+	add_political_power = -25
+	remove_ideas = AET_strat_construction_run
+}
+
+AET_debug_add_all_trimmel_spells = {
+	set_country_flag = AET_HLDV_trimmel_debug
+
+	# AET_strat_ammo_stockpile
+	set_temp_variable = { temp_spell_id = 1 }
+	set_temp_variable = { temp_stratagem_sequence = 31412 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_strat_ammo_use
+	set_temp_variable = { temp_spell_id = 2 }
+	set_temp_variable = { temp_stratagem_sequence = 21413 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_strat_opioid_start
+	set_temp_variable = { temp_spell_id = 9 }
+	set_temp_variable = { temp_stratagem_sequence = 22123 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_strat_opioid_run
+	set_temp_variable = { temp_spell_id = 10 }
+	set_temp_variable = { temp_stratagem_sequence = 32422 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_strat_drugs_start
+	set_temp_variable = { temp_spell_id = 11 }
+	set_temp_variable = { temp_stratagem_sequence = 14341 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_strat_drugs_run
+	set_temp_variable = { temp_spell_id = 12 }
+	set_temp_variable = { temp_stratagem_sequence = 12321 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_strat_construction_start
+	set_temp_variable = { temp_spell_id = 13 }
+	set_temp_variable = { temp_stratagem_sequence = 14343 }
+	AET_HLDV_add_to_spell_list = yes
+
+	# AET_strat_construction_stop
+	set_temp_variable = { temp_spell_id = 14	 }
+	set_temp_variable = { temp_stratagem_sequence = 14321 }
+	AET_HLDV_add_to_spell_list = yes
+}
+
+CHN_chntank2_unlock_trait_improved_boogies = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_trait_improved_boogies }
+}
+
+CHN_chntank2_unlock_trait_engine_optimization = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_engine_optimization }
+}
+
+CHN_chntank2_unlock_trait_reduced_fuel_usage = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_reduced_fuel_usage }
+}
+
+CHN_chntank2_unlock_trait_improved_ventilation = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_improved_ventilation }
+}
+
+CHN_chntank2_unlock_trait_improved_tracks_and_suspension = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_improved_tracks_and_suspension }
+}
+
+CHN_chntank2_unlock_trait_sloping_armor = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_sloping_armor }
+}
+
+CHN_chntank2_unlock_trait_lighter_materials = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_lighter_materials }
+}
+
+CHN_chntank2_unlock_trait_armor_hardening_process = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_armor_hardening_process }
+}
+
+CHN_chntank2_unlock_trait_enlarged_breech = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_enlarged_breech }
+}
+
+CHN_chntank2_unlock_trait_gunner_sight_improvements = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_gunner_sight_improvements }
+}
+
+CHN_chntank2_unlock_trait_quality_assurance_routines = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_quality_assurance_routines }
+}
+
+CHN_chntank2_unlock_trait_streamlined_production = {
+	mio:CHN_chntank2_organization = { complete_mio_trait = CHN_mio_streamlined_production }
+}

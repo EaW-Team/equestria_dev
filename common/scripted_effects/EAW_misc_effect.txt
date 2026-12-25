@@ -400,7 +400,7 @@ reapply_secondary_cosmetic_tags = {
 			set_cosmetic_tag = AET_makhno
 		}
 		else_if = {
-			limit = { has_completed_focus = AET_imperium_of_maar }
+			limit = { has_country_flag = AET_mask_off }
 			set_cosmetic_tag = AET_imperium
 		}
 	}
@@ -2449,6 +2449,8 @@ actually_fix_weapon_techs = {
 			magical_weapons_infiltrator_company = 0
 			infantry_weapons_unicorn_company = 0
 			magical_weapons_unicorn_company = 0
+			infantry_weapons_sahra_company = 0
+			magical_weapons_sahra_company = 0
 			infantry_weapons_military_police = 0
 			magical_weapons_military_police = 0
 			magical_weapons_marine = 0
@@ -2465,6 +2467,8 @@ actually_fix_weapon_techs = {
 			infantry_weapons_pegasi = 0
 			magical_weapons_ironpaws = 0
 			infantry_weapons_ironpaws = 0
+			magical_weapons_faris = 0
+			infantry_weapons_faris = 0
 			infantry_weapons_dervishes = 0
 			magical_weapons_dervishes = 0
 			magical_weapons_amphibious_mechanized = 0
@@ -2501,11 +2505,19 @@ actually_fix_weapon_techs = {
 				limit = {
 					OR = {
 						has_tech = tech_unicorn
-						has_tech = tech_horse_unicorn
 						has_template_containing_unit = unicorn_company
 					}
 				}
 				set_technology = { popup = no infantry_weapons_unicorn_company = 1 }
+			}
+			if = {
+				limit = {
+					OR = {
+						has_tech = tech_horse_sahra
+						has_template_containing_unit = sahra_company
+					}
+				}
+				set_technology = { popup = no infantry_weapons_sahra_company = 1 }
 			}
 			if = {
 				limit = {
@@ -2541,11 +2553,19 @@ actually_fix_weapon_techs = {
 				limit = {
 					OR = {
 						has_tech = tech_unicorn
-						has_tech = tech_horse_unicorn
 						has_template_containing_unit = unicorn_company
 					}
 				}
 				set_technology = { popup = no magical_weapons_unicorn_company = 1 }
+			}
+			if = {
+				limit = {
+					OR = {
+						has_tech = tech_horse_sahra
+						has_template_containing_unit = sahra_company
+					}
+				}
+				set_technology = { popup = no magical_weapons_sahra_company = 1 }
 			}
 			if = {
 				limit = {
@@ -2631,6 +2651,15 @@ actually_fix_weapon_techs = {
 					}
 				}
 				set_technology = { popup = no magical_weapons_ironpaws = 1 }
+			}
+			if = {
+				limit = {
+					OR = {
+						has_tech = tech_horse_faris1
+						has_template_containing_unit = faris
+					}
+				}
+				set_technology = { popup = no magical_weapons_faris = 1 }
 			}
 			if = {
 				limit = {
@@ -2751,6 +2780,15 @@ actually_fix_weapon_techs = {
 					}
 				}
 				set_technology = { popup = no infantry_weapons_ironpaws = 1 }
+			}
+			if = {
+				limit = {
+					OR = {
+						has_tech = tech_horse_faris1
+						has_template_containing_unit = faris
+					}
+				}
+				set_technology = { popup = no infantry_weapons_faris = 1 }
 			}
 			if = {
 				limit = {
@@ -3055,78 +3093,47 @@ FAT_kill_kemerskai = {
 # expects disband_fraction variable to be set
 disband_units_fraction = {
 	log = "disband_units_fraction: [This.GetName] is disbanding [?disband_fraction] of their army"
-	create_dynamic_country = {
-		original_tag = SOL
-		set_temp_variable = { old_manpower = manpower_k }
-		random_state = {
-			limit = {
-				is_coastal = no
-				OWNER = {
-					PREV = {
-						is_fully_controlled_by = PREV
-					}
-				}
-			}
-			OWNER = { set_temp_variable = { disband_state_owner = THIS } }
-			set_temp_variable = { disband_state = THIS }
-			set_state_owner_to = PREV
-		}
-		PREV = {
-			transfer_units_fraction = {
-				target = PREV
-				size = 0
-				target_organization = 1
-				source_organization = 1
-				army_ratio = var:disband_fraction
-				keep_unit_leaders_trigger = { always = yes }
-			}
-		}
-		every_state = {
-			PREV = {
+
+	set_temp_variable = { old_manpower = ZZZ.manpower_k }
+	transfer_units_fraction = {
+		target = ZZZ
+		size = 0
+		target_organization = 1
+		source_organization = 1
+		army_ratio = var:disband_fraction
+		keep_unit_leaders_trigger = { always = yes }
+	}
+	ZZZ = {
+		every_owned_state = {
+			ZZZ = {
 				delete_unit = {
 					state = PREV
 					disband = yes
 				}
 			}
 		}
-		set_temp_variable = {
-			manpower_diff = {
-				value = manpower_k
-				subtract = old_manpower
-			}
+	}
+	set_temp_variable = {
+		manpower_to_add = {
+			value = ZZZ.manpower_k
+			subtract = old_manpower
+			multiply = 1000 # Overflow protection no longer necessary since variable changed to 64 bits
 		}
-		while_loop_effect = { #avoid overflows
-			limit = { check_variable = { manpower_diff > 1 } }
-			subtract_from_temp_variable = { manpower_diff = 1 }
-			ROOT = { add_manpower = 1000 }
-			add_manpower = -1000
-		}
-		multiply_temp_variable = {
-			manpower_diff = 1000
-		}
-		ROOT = { add_manpower = PREV.manpower_diff }
-		multiply_temp_variable = {
-			manpower_diff = -1
-		}
-		add_manpower = manpower_diff
-		transfer_units_fraction = {
-			target = ROOT
-			size = 0
-			target_organization = 1
-			source_organization = 1
-			stockpile_ratio = 1
-			keep_unit_leaders_trigger = {
-				always = yes
-			}
-		}
-		ROOT = {
-			var:disband_state_owner = { 
-				set_state_owner = var:disband_state
-			}
-			annex_country = {
-				target = PREV transfer_troops = yes
-			}
-		}
+	}
+	add_manpower = manpower_to_add # Add to target
+	multiply_temp_variable = {
+		manpower_to_add = -1	
+	}
+	ZZZ = {
+		add_manpower = manpower_to_add # Subtract from ZZZ
+	}
+	annex_country = { # Transfers equipment. Note: Using transfer_units_fraction DOES NOT WORK! It's bugged as far as stockpile_ratio is concerned. Annex is the only reliable way to transfer all the equipment.
+		target = ZZZ
+		transfer_troops = yes
+	}
+	ZZZ = { # Re-release
+		transfer_state = 1209
+		set_equipment_fraction = 0 # Delete equipment
 	}
 }
 
@@ -3768,6 +3775,7 @@ build_air_base = {
 								}
 							}
 						}
+						impassable = no
 					}
 					log = "build_air_base: [?Root.GetTag] builds in [?this.GetName] ([?this|0)"
 					add_building_construction = {
@@ -3856,6 +3864,7 @@ build_air_base = {
 								}
 							}
 						}
+						impassable = no
 					}
 					log = "build_air_base: [?Root.GetTag] builds in [?this.GetName] ([?this|0)"
 					add_building_construction = {
@@ -3879,6 +3888,7 @@ build_air_base = {
 						is_fully_controlled_by = ROOT
 						air_base > 0
 						air_base < 10
+						impassable = no
 					}
 					log = "build_air_base: [?Root.GetTag] builds in [?this.GetName] ([?this|0)"
 					add_building_construction = {
@@ -3924,6 +3934,7 @@ build_air_base = {
 								is_fully_controlled_by = ROOT
 								is_in_home_area = yes
 								air_base < 10
+								impassable = no
 							}
 							log = "build_air_base: [?Root.GetTag] builds in [?this.GetName] ([?this|0)"
 							add_building_construction = {

@@ -2227,34 +2227,23 @@ adjust_research_modifier = {
 		}
 	}
 	set_temp_variable = {
-		research_speed = {
+		speed = {
 			value = modifier@research_speed_factor
 			subtract = var_research_adjustment_pre_ironclad
 		}
 	}
-	if = {
-		limit = {
-			check_variable = { research_speed < -0.1 }
-		}
-		set_temp_variable = { var_research_adjustment_pre_ironclad_temp = 1 }
-		set_variable = { var_research_adjustment_pre_ironclad = 1 }
-		subtract_from_temp_variable = { var_research_adjustment_pre_ironclad_temp = research_speed }
-		if = {
-			limit = {
-				check_variable = {
-					var = research_speed
-					value = 1
-					compare = greater_than_or_equals
-				}
+	set_variable = {
+		var_research_adjustment_pre_ironclad = {
+			value = 0
+			if = {
+				limit = { value = speed less_than = -0.1 }
+				add = 1
+				divide = { value = 1 subtract = speed }
+				subtract = 1
+				subtract = speed
 			}
-			set_temp_variable = { var_research_adjustment_pre_ironclad_temp = 0.001 }
+			else = { add = 0 }
 		}
-		divide_variable = { var_research_adjustment_pre_ironclad = var_research_adjustment_pre_ironclad_temp }
-		subtract_from_variable = { var_research_adjustment_pre_ironclad = 1 }
-		subtract_from_variable = { var_research_adjustment_pre_ironclad = research_speed }
-	}
-	else = {
-		set_variable = { var_research_adjustment_pre_ironclad = 0 }
 	}
 }
 
@@ -2268,16 +2257,27 @@ print_majors_array = {
 # in on_daily, ran for every country
 update_river_fed_array = {
 	if = {
+		limit = { is_river_fed_member = yes }
+		set_temp_variable = { is_river_fed_member_v = 1 }
+	}
+	if = {
 		limit = {
-			is_river_fed_member = yes
+			is_in_array = {
+				array = global.river_coalition_members
+				value = THIS
+			}
+		}
+		set_temp_variable = { is_in_array_v = 1 }
+	}
+
+	if = {
+		limit = {
+			check_variable = { is_river_fed_member_v = 1 }
 			var:faction_leader = {
 				is_river_fed_member = yes
 			}
 			NOT = {
-				is_in_array = {
-					array = global.river_coalition_members
-					value = THIS
-				}
+				check_variable = { is_in_array_v = 1 }
 			}
 		}
 		if = {
@@ -2313,15 +2313,12 @@ update_river_fed_array = {
 	else_if = {
 		limit = {
 			OR = {
-				is_river_fed_member = no
+				NOT = { check_variable = { is_river_fed_member_v = 1 } }
 				var:faction_leader = {
 					is_river_fed_member = no
 				}
 			}
-			is_in_array = {
-				array = global.river_coalition_members
-				value = THIS
-			}
+			check_variable = { is_in_array_v = 1 }
 		}
 		remove_from_array = {
 			array = global.river_coalition_members
@@ -3769,6 +3766,32 @@ GRF_remove_has_equipment_market_trade_desire_ai_strategy = {
 				}
 			}
 		}
+	}
+}
+GRF_clr_authoritarian_and_republican_flags = {
+	if = {
+		limit = {
+			original_tag = GRF
+			has_country_flag = GRF_authoritarians_flag 
+			OR = { # no longer authoritarian
+				has_government = communism
+				has_government = democratic
+			}
+		}
+		clr_country_flag = GRF_authoritarians_flag
+		set_country_flag = GRF_republicans_flag
+	}
+	else_if = {
+		limit = {
+			original_tag = GRF
+			has_country_flag = GRF_republicans_flag 
+			OR = { # no longer republican
+				has_government = fascism
+				has_government = neutrality
+			}
+		}
+		clr_country_flag = GRF_republicans_flag
+		set_country_flag = GRF_authoritarians_flag
 	}
 }
 
