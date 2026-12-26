@@ -1179,9 +1179,9 @@ HIP_SIR_check_siren_power = {
 	}
 	else_if = {
 		limit = {
+			has_country_flag = HIP_SIR_good_guy_sonata
 			check_variable = { HIP_SIR_SNT_ADG_check > 5 }
 			check_variable = { HIP_SIR_SNT_ARI_check > 5 }
-			has_country_flag = HIP_SIR_good_guy_sonata
 		}
 		country_event = hippogriff_abyss.80
 	}
@@ -1415,55 +1415,45 @@ HIP_underwater_conscription_weekly = {
 			}
 			set_country_flag = HIP_seapony_trying_to_demobilize
 		}
-		else = {
+		else_if = {
+			limit = {
+				check_variable = { HIP_conscription_conscripted_seaponies > HIP_deducted_casualties }
+			}
+			set_variable = { HIP_demob_target = { value = 0 if = { limit = { value = HIP_deducted_casualties less_than = HIP_conscription_pool } add = HIP_conscription_pool } else = { add = HIP_deducted_casualties } } }
+
+			set_variable = {
+				HIP_seaponies_demobilizing = {
+					value = HIP_conscription_conscripted_seaponies
+					subtract = HIP_demob_target
+				}
+			}
+
 			if = {
 				limit = {
-					check_variable = { HIP_conscription_conscripted_seaponies > HIP_deducted_casualties }
+					check_variable = { HIP_seaponies_demobilizing < HIP_conscription_rate }
 				}
-				if = {
-					limit = {
-						check_variable = { HIP_deducted_casualties < HIP_conscription_pool }
+				set_variable = { HIP_conscription_conscripted_seaponies = HIP_demob_target }
+				set_temp_variable = {
+					HIP_removed_mp = {
+						value = HIP_seaponies_demobilizing
+						multiply = -1000
 					}
-					set_variable = { HIP_demob_target = HIP_conscription_pool}
 				}
-				else = {
-					set_variable = { HIP_demob_target = HIP_deducted_casualties}
+				add_manpower = var:HIP_removed_mp
+			}
+			else = {
+				subtract_from_variable = { HIP_conscription_conscripted_seaponies = HIP_conscription_rate }
+				set_temp_variable = {
+					HIP_removed_mp = {
+						value = HIP_conscription_rate
+						multiply = -1000
+					}
 				}
 
-				set_variable = {
-					HIP_seaponies_demobilizing = {
-						value = HIP_conscription_conscripted_seaponies
-						subtract = HIP_demob_target
-					}
-				}
+				log = "[?HIP_conscription_rate]"
+				add_manpower = var:HIP_removed_mp
 
-				if = {
-					limit = {
-						check_variable = { HIP_seaponies_demobilizing < HIP_conscription_rate }
-					}
-					set_variable = { HIP_conscription_conscripted_seaponies = HIP_demob_target }
-					set_temp_variable = {
-						HIP_removed_mp = {
-							value = HIP_seaponies_demobilizing
-							multiply = -1000
-						}
-					}
-					add_manpower = var:HIP_removed_mp
-				}
-				else = {
-					subtract_from_variable = { HIP_conscription_conscripted_seaponies = HIP_conscription_rate }
-					set_temp_variable = {
-						HIP_removed_mp = {
-							value = HIP_conscription_rate
-							multiply = -1000
-						}
-					}
-
-					log = "[?HIP_conscription_rate]"
-					add_manpower = var:HIP_removed_mp
-
-					set_country_flag = HIP_seapony_demobilizing
-				}
+				set_country_flag = HIP_seapony_demobilizing
 			}
 		}
 	}
