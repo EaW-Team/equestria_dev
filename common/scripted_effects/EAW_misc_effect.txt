@@ -2409,9 +2409,7 @@ restore_previous_manpower_function = {
 				add_manpower = -100000
 				#log = "add -100000 manpower"
 			}
-			multiply_variable = { current_country_manpower_se = 1000 }
-			round_variable = current_country_manpower_se
-			multiply_variable = { current_country_manpower_se = -1 }
+			set_variable = { current_country_manpower_se = { value = current_country_manpower_se multiply = 1000 round = yes multiply = -1 } }
 			#log = "add [?current_country_manpower_se] manpower"
 			add_manpower = current_country_manpower_se
 			#log = "current manpower [?manpower_k]"
@@ -3616,6 +3614,23 @@ set_continent_flags_on_every_possible_country = {
 	}
 }
 
+find_state_of_ROOT_closest_to_THIS = {
+	set_temp_variable = { closest_state = 0 }
+	set_temp_variable = { current_minimum = 8000 } # more than the size of the map
+	for_each_scope_loop = {
+		array = ROOT.controlled_states
+		for_each_scope_loop = {
+			array = PREV.controlled_states
+			set_temp_variable = { distance = distance_to@PREV }
+			if = {
+				limit = { check_variable = { distance < current_minimum } }
+				set_temp_variable = { current_minimum = distance }
+				set_temp_variable = { closest_state = PREV }
+			}
+		}
+	}
+}
+
 # Not perfect, but gets the job done
 build_air_base = {
 	set_temp_variable = { built_airport = 0 }
@@ -3724,7 +3739,7 @@ build_air_base = {
 					limit = {
 						has_war_with = ROOT
 					}
-					set_temp_variable = { closest_state = ROOT.closest_state_to@THIS }
+					find_state_of_ROOT_closest_to_THIS = yes
 				}
 				random_controlled_state = {
 					limit = {
@@ -3761,7 +3776,7 @@ build_air_base = {
 							ROOT.potential_and_current_enemies = THIS
 						}
 					}
-					set_temp_variable = { closest_state = ROOT.closest_state_to@THIS }
+					find_state_of_ROOT_closest_to_THIS = yes
 				}
 				random_controlled_state = {
 					limit = {
@@ -3803,7 +3818,7 @@ build_air_base = {
 							check_expr = { value = ai_strategy_conquer@PREV greater_than = 0 or = { value = ai_strategy_antagonize@PREV greater_than = 0 } or = { value = ai_strategy_declare_war@PREV greater_than = 0 } or = { value = ai_strategy_prepare_for_war@PREV greater_than = 0 } or = { value = ai_strategy_contain@PREV greater_than = 0 } }
 						}
 					}
-					set_temp_variable = { closest_state = ROOT.closest_state_to@THIS }
+					find_state_of_ROOT_closest_to_THIS = yes
 					set_temp_variable = { probable_enemy = THIS }
 				}
 				log = "build_air_base: [?Root.GetTag] has strats against [?probable_enemy.GetTag]"
