@@ -4982,13 +4982,6 @@ CHN_love_consumption_mechanic = {
 					add_command_power = -30
 			}
 			### Operation starts here ###
-			set_temp_variable = { CHN_temporary_variable_amount_of_battalions = { value = 0 if = { limit = { value = CHN_amount_of_allowed_battalions less_than = CHN.num_battalions } add = CHN_amount_of_allowed_battalions divide = {
-				value = CHN_weekly_love_gain_state_var
-				multiply = 10
-			} } else = { add = num_battalions divide = {
-				value = CHN_weekly_love_gain_state_var
-				multiply = 10
-			} } } }
 			### Above: if exceeds cap limit, then the cap will be used. ###
 			set_variable = { CHN_number_of_states_under_occupation_var = 0 }
 			set_variable = { CHN_resistance_level_of_number_of_states_under_occupation_var = 0 }
@@ -5007,14 +5000,18 @@ CHN_love_consumption_mechanic = {
 				}
 			}
 			set_variable = {
-				CHN_military_love_acquisition_decision_erot_gain = {
-					value = CHN_temporary_variable_amount_of_battalions
-				 	multiply = { ## original gain times resistance factor ##
-						value = 100
-						subtract = CHN_average_resistance_level_of_states_under_occupation_var
-						divide = 100 ## change to percentage ##
-						### the percentage modifier dependent on average resistance of occupied states for the formula ###
-					}
+				CHN_military_love_acquisition_decision_erot_gain = { value = 0 if = { limit = { value = CHN_amount_of_allowed_battalions less_than = CHN.num_battalions } add = CHN_amount_of_allowed_battalions divide = {
+					value = CHN_weekly_love_gain_state_var
+					multiply = 10
+				} } else = { add = num_battalions divide = {
+					value = CHN_weekly_love_gain_state_var
+					multiply = 10
+				} } multiply = { ## original gain times resistance factor ##
+					value = 100
+					subtract = CHN_average_resistance_level_of_states_under_occupation_var
+					divide = 100 ## change to percentage ##
+					### the percentage modifier dependent on average resistance of occupied states for the formula ###
+				}
 				}
 			}
 			set_country_flag = CHN_military_love_acquisition_decision_in_progress
@@ -5069,20 +5066,6 @@ CHN_love_consumption_mechanic = {
 					multiply = 10
 				}
 			}
-			set_temp_variable = {
-				CHN_gain_love_decision_var_BD = {
-					value = 0
-					if = {
-						limit = {
-							value = CHN_gain_love_decision_var_BR_TEMP
-							greater_than = CHN.num_battalions
-						}
-						add = CHN_gain_love_decision_var_BR_TEMP
-						subtract = CHN.num_battalions
-						divide = 10
-					}
-				}
-			}
 			### Average Resistance Level Calculations ###
 			set_variable = { CHN_number_of_states_under_occupation_var = 0 }
 			set_variable = { CHN_resistance_level_of_number_of_states_under_occupation_var = 0 }
@@ -5102,7 +5085,18 @@ CHN_love_consumption_mechanic = {
 			set_temp_variable = {
 				CHN_gain_love_decision_var_S_TEMP = {
 					value = CHN_weekly_love_gain_state_var
-					subtract = CHN_gain_love_decision_var_BD
+					subtract = {
+						value = 0
+						if = {
+							limit = {
+								value = CHN_gain_love_decision_var_BR_TEMP
+								greater_than = CHN.num_battalions
+							}
+							add = CHN_gain_love_decision_var_BR_TEMP
+							subtract = CHN.num_battalions
+							divide = 10
+						}
+					}
 					multiply = 0.005
 					multiply = { ## times resistance factor ###
 						value = 100
@@ -5511,14 +5505,12 @@ CHN_love_consumption_mechanic = {
 
 		available = {
 			hidden_trigger = {
-				set_temp_variable = { CHN_compliance_80_love_decision_occupied_states_of_tag = 0 }
 				all_of = {
 					array = controlled_states
 					if = {
 						limit = {
 							var:v = { occupied_country_tag = FROM }
 						}
-						add_to_temp_variable = { CHN_compliance_80_love_decision_occupied_states_of_tag = 1 }
 					}
 				}
 			}
