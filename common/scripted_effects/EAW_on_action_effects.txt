@@ -2890,10 +2890,13 @@ transfer_impassible_states_back = {
 		# 4 - country with a core allied with root
 		# 5 - country with a core
 		# fallback - current owner (PDX logic)
-		set_temp_variable = { impassable_best_owner_type = 0 }
+		# lower type wins, so start above the last one
+		set_temp_variable = { impassable_best_owner_type = 99 }
 
 		if = {
 			limit = {
+				# the state is in the array once per winner, former owner is cleared after the first pass
+				NOT = { check_variable = { impassable_former_owner_temp = 0 } }
 				owner = {
 					NOT = { tag = temp_var:impassable_former_owner_temp }
 				}
@@ -2913,9 +2916,7 @@ transfer_impassible_states_back = {
 				owner = {
 					if = {
 						limit = {
-							NOT = {
-								check_variable = { impassable_best_owner_type > 1 }
-							}
+							check_variable = { impassable_best_owner_type > 1 }
 							tag = temp_var:impassable_former_owner_temp
 						}
 						log = "[GetDateText]: Setting best owner as previous owner [?this.GetTag]"
@@ -2943,7 +2944,7 @@ transfer_impassible_states_back = {
 					else_if = {
 						limit = {
 							check_variable = { impassable_best_owner_type > 4 }
-							PREV = { is_core_of = PREV }
+							PREV.PREV = { is_core_of = PREV }
 							is_ally_with = ROOT
 						}
 						log = "[GetDateText]: Setting best owner as core owner allied to root [?this.GetTag]"
@@ -2953,7 +2954,7 @@ transfer_impassible_states_back = {
 					else_if = {
 						limit = {
 							check_variable = { impassable_best_owner_type > 5 }
-							PREV = { is_core_of = PREV }
+							PREV.PREV = { is_core_of = PREV }
 						}
 						log = "[GetDateText]: Setting best owner as core owner [?this.GetTag]"
 						set_temp_variable = { impassable_best_owner = THIS }
