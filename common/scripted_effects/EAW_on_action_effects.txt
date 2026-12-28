@@ -2167,19 +2167,88 @@ handle_generic_griffon_ideas_on_govt_change = {
 	}
 }
 
+# ROOT is winner, FROM is loser
+# marks the loser's cores that ROOT or its subjects own before the peace conference, so handle_op_paperclip does not count them as captured
+save_op_paperclip_held_states = {
+	for_each_scope_loop = {
+		array = FROM.core_states
+		if = {
+			limit = {
+				owner = {
+					OR = {
+						tag = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+			set_state_flag = op_paperclip_held_@ROOT
+		}
+		else = {
+			clr_state_flag = op_paperclip_held_@ROOT
+		}
+	}
+}
+
+# ROOT is winner, FROM is loser
 handle_op_paperclip = {
 	for_each_scope_loop = {
 		array = FROM.core_states
 		set_variable = { FROM.industry_value = { value = FROM.industry_value add = industrial_complex_level add = arms_factory_level } }
+		if = {
+			limit = {
+				owner = {
+					OR = {
+						tag = ROOT
+						is_subject_of = ROOT
+					}
+				}
+				NOT = { has_state_flag = op_paperclip_held_@ROOT }
+			}
+			set_variable = { ROOT.captured_industry_value = { value = ROOT.captured_industry_value add = industrial_complex_level add = arms_factory_level } }
+		}
 	}
-	for_each_scope_loop = {
-		array = FROM.core_states
-		set_state_flag = op_paperclip_state
-		set_variable = { previous_owner = FROM.id }
-		set_variable = { previous_owner_industry_value = FROM.industry_value }
+	if = {
+		limit = {
+			check_variable = { captured_industry_value > 0 }
+		}
+		set_variable = {
+			previous_owner_industry_ratio = {
+				value = captured_industry_value
+				divide = FROM.industry_value
+				multiply = 100
+			}
+		}
+		if = {
+			limit = { has_pre_industrial_society = yes }
+			multiply_variable = { previous_owner_industry_ratio = 0.8 }
+		}
+		else_if = {
+			limit = { has_agrarian_society = yes }
+			multiply_variable = { previous_owner_industry_ratio = 0.7 }
+		}
+		else_if = {
+			limit = { has_tribal_society = yes }
+			multiply_variable = { previous_owner_industry_ratio = 0.6 }
+		}
+		else_if = {
+			limit = {
+				has_idea = detached_country
+				NOT = { has_idea = DED_Modern_Technology_idea }
+			}
+			multiply_variable = { previous_owner_industry_ratio = 0.5 }
+		}
+		round_variable = previous_owner_industry_ratio
+		clamp_variable = {
+			var = previous_owner_industry_ratio
+			min = 0
+			max = 100
+		}
+		# paperclip_tech reads the ratio from PREV.PREV, which is ROOT here
+		FROM = { ROOT = { paperclip_tech = yes } }
+		clear_variable = previous_owner_industry_ratio
 	}
+	clear_variable = captured_industry_value
 	FROM = { clear_variable = industry_value }
-	country_event = oppaperclip.1
 }
 
 set_have_regular_puppets = {
