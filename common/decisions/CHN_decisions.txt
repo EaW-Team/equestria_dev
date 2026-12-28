@@ -5071,14 +5071,23 @@ CHN_love_consumption_mechanic = {
 			set_variable = { CHN_resistance_level_of_number_of_states_under_occupation_var = 0 }
 			for_each_scope_loop = {
 				array = controlled_states
-				add_to_variable = { PREV.CHN_number_of_states_under_occupation_var = 1 }
-				add_to_variable = { PREV.CHN_resistance_level_of_number_of_states_under_occupation_var = THIS.resistance }
+				if = {
+					limit = { NOT = { is_core_of = PREV } }
+					add_to_variable = { PREV.CHN_number_of_states_under_occupation_var = 1 }
+					add_to_variable = { PREV.CHN_resistance_level_of_number_of_states_under_occupation_var = THIS.resistance }
+				}
 			}
-			subtract_from_variable = { CHN_number_of_states_under_occupation_var = CHN.num_core_states }
 			set_variable = {
 				CHN_average_resistance_level_of_states_under_occupation_var = {
-					value = CHN_resistance_level_of_number_of_states_under_occupation_var
-					divide = CHN_number_of_states_under_occupation_var
+					value = 0
+					if = { ## no occupied states means no resistance, and avoids dividing by zero ##
+						limit = {
+							value = CHN_number_of_states_under_occupation_var
+							greater_than = 0
+						}
+						add = CHN_resistance_level_of_number_of_states_under_occupation_var
+						divide = CHN_number_of_states_under_occupation_var
+					}
 				}
 			}
 			###
@@ -5090,10 +5099,10 @@ CHN_love_consumption_mechanic = {
 						if = {
 							limit = {
 								value = CHN_gain_love_decision_var_BR_TEMP
-								greater_than = CHN.num_battalions
+								greater_than = num_battalions
 							}
 							add = CHN_gain_love_decision_var_BR_TEMP
-							subtract = CHN.num_battalions
+							subtract = num_battalions
 							divide = 10
 						}
 					}
