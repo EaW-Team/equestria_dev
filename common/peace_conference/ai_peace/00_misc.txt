@@ -12,6 +12,120 @@ peace_ai_desires = {
         ai_desire = 200
     }
 
+	
+    generic_influence_cutoff = { #Only do force gov and liberate outside influence range
+
+        # This AI modifier attempts to make the AI start taking a new land area from specific provinces (e.g. ports) rather than starting at a random coast line.
+
+        peace_action_type = { take_states puppet }
+        enable = {
+            ROOT = { tag = ROOT.FROM } #We are negotiating for ourselves
+            OR = {
+                has_government = democratic
+                has_government = communism
+            }
+            ROOT.FROM.FROM.FROM = { NOT = { is_core_of = ROOT.FROM } } #It is not ours
+            ROOT.FROM.FROM.FROM = {
+                NOT = { is_claimed_by = ROOT.FROM }
+                any_country = { #avoid rump states in states that aren't cored by anyone
+                    PREV = {
+                        is_core_of = PREV
+                    }
+                }
+                pc_is_state_outside_influence_for_winner = ROOT.FROM  # NOTE: potentially superflous after the addition of the PEACE_BID_CONTEST_TIE_BREAKER_xxx defines
+                #is_coastal = no
+                NOT = {
+                    OR = {
+                        AND = {
+                            is_capital = yes
+                            is_coastal = yes
+                        }
+                        # state = 738 #California
+                        # state = 860 #Cote Nord
+                        # state = 458 #Tunis
+                        # state = 446 #Suez
+                        # state = 126 #London
+                        # state = 286 #Indochina
+                        # AND = {
+                        #     ROOT.FROM = { capital_scope = { is_on_continent = europe } }
+                        #     OR = {
+                        #         state = 137 #Crimea
+                        #         state = 797 #Istanbul
+                        #         state = 118 #Gibraltar
+                        #     }
+                        # }
+                    }
+                }
+            } #It is not claimed by us
+        }
+        ai_desire = -1000
+    }
+
+    generic_influence_cutoff_force_government_fascism_unaligned = { #Don't do ANYTHING outside influence range
+
+        # This AI modifier attempts to make the AI start taking a new land area from specific provinces (e.g. ports) rather than starting at a random coast line.
+
+        peace_action_type = { take_states puppet force_government liberate }
+        enable = {
+            # ROOT = { tag = ROOT.FROM } #We are negotiating for ourselves
+            NOT = {
+                OR = {
+                    has_government = democratic
+                    has_government = communism
+                }
+            }
+            ROOT.FROM.FROM.FROM = { NOT = { is_core_of = ROOT } } #It is not ours
+            #NOTE: deliberately ROOT and not ROOT.FROM, unlike the democratic rule above. This rule also covers
+            #liberate and puppet, whose taker is the released tag and who therefore always cores the target state,
+            #so ROOT.FROM here would switch the whole cutoff off for those two action types.
+            ROOT.FROM.FROM.FROM = {
+                NOT = { is_claimed_by = ROOT.FROM }
+                ROOT = { pc_is_winner = yes }
+                any_country = { #avoid rump states in states that aren't cored by anyone
+                    PREV = {
+                        is_core_of = PREV
+                    }
+                }
+                pc_is_state_outside_influence_for_winner = ROOT  # NOTE: potentially superflous after the addition of the PEACE_BID_CONTEST_TIE_BREAKER_xxx defines
+                # is_coastal = no
+                NOT = {
+                    OR = {
+                        AND = {
+                            is_capital = yes
+                            is_coastal = yes
+                        }
+                        # state = 738 #California
+                        # state = 860 #Cote Nord
+                        # state = 458 #Tunis
+                        # state = 446 #Suez
+                        # state = 126 #London
+                        # state = 286 #Indochina
+                        # AND = {
+                        #     ROOT.FROM = { capital_scope = { is_on_continent = europe } }
+                        #     OR = {
+                        #         state = 137 #Crimea
+                        #         state = 797 #Istanbul
+                        #         state = 118 #Gibraltar
+                        #     }
+                        # }
+                    }
+                }
+            } #It is not claimed by us
+            #Special Japan China Handling; this has logic elsewhere which we reluctantly have to special case.
+            #Covers every Chinese tag, not just CHI, or Japan abandons the inland warlord states it is meant to finish off.
+            # NOT = {
+            #     AND = { #NOT is sneakily NOR
+            #         ROOT = {
+            #             original_tag = JAP
+            #         }
+            #         ROOT.FROM.FROM = {
+            #             WTT_is_chinese_country = yes
+            #         }
+            #     }
+            # }
+        }
+        ai_desire = -1000
+    }
     take_our_claims = {
         peace_action_type = { take_states }
         enable = {
@@ -130,6 +244,20 @@ peace_ai_desires = {
         ai_desire = -50  # 50 percent lower desire (slightly more keen to puppet than to liberate)
     }
 
+    # Breakaway countries in the Equestrian Civil war don't want to liberate stuff
+    breakaway_country = {
+        peace_action_type = { liberate puppet force_government }
+        enable = {
+           ROOT = {
+                is_eqs_civil_war_tag = yes 
+                NOT = {
+                    original_tag = EQS
+                    original_tag = NLR
+                }
+            }
+        }
+        ai_desire = -200  # just don't, please
+    }
     democracy_owner_does_not_have_core = {
         peace_action_type = { force_government puppet take_states }
         enable = {
@@ -137,22 +265,6 @@ peace_ai_desires = {
             ROOT.FROM.FROM.FROM = { NOT = { is_core_of = ROOT.FROM } }
         }
         ai_desire = -50
-    }
-    annex_non_core_states = {   #avoid rump states in states that aren't cored by anyone - counteracts democracy_owner_does_not_have_core
-        peace_action_type = { take_states }
-        enable = {
-            has_government = democratic
-            ROOT.FROM.FROM.FROM = {
-                NOT = {
-                    any_country = {
-                        PREV = {
-                            is_core_of = PREV
-                        }
-                    }
-                }
-            }
-        }
-        ai_desire = 50
     }
 
 
@@ -281,7 +393,7 @@ peace_ai_desires = {
             ROOT.FROM = {
                 OR = {
                     has_government = fascism
-                    has_government = communism
+                    # has_government = communism # EAW disabled
                 }
             }
         }
@@ -822,6 +934,18 @@ peace_ai_desires = {
 		}
 		ai_desire = -30
 	}
+
+    dont_do_other_things_if_we_should_liberate = {
+        peace_action_type = { take_states puppet force_government }
+        enable = {
+            ROOT.FROM.FROM.FROM = {
+                any_country_with_core = {
+                    pc_is_liberated = yes
+                }
+            }
+        }
+        ai_desire = -200 #This value has to be highly weighted to offset some other things
+    }
 	
 	minors_dont_fragment_as_much = {
 		peace_action_type = { puppet liberate }
@@ -833,6 +957,14 @@ peace_ai_desires = {
 		ai_desire = -100
 	}
 	
+    minors_dont_puppet_or_liberate_at_all_because_you_cant_finish_the_job = {
+        peace_action_type = { puppet liberate }
+        enable = {
+            is_major = no
+            ROOT.FROM = { pc_is_liberated = no }
+        }
+        ai_desire = -100
+    }
 	majors_dont_fragment_as_much_less = {
 		peace_action_type = { puppet liberate }
 		enable = {
@@ -964,6 +1096,42 @@ peace_ai_desires = {
 		ai_desire = -80
 	}
 
+    
+    dont_even_try_to_puppet_large_states = { ###Too messy
+        peace_action_type = { puppet }
+
+        enable = {
+            ROOT.FROM.FROM = { check_variable = { num_owned_states > 30 } }
+			ROOT.FROM.FROM = { NOT = { pc_has_authored_wholesale_puppet_plan = yes } } #Special handling, see the trigger
+        }
+        ai_desire = -200
+    }
+
+    
+    puppet_their_puppets = {
+        peace_action_type = { puppet }
+
+        enable = {
+            is_faction_leader = yes
+            ROOT.FROM.FROM = { 
+                is_subject = yes
+                OR = {
+                    pc_is_puppeted = no
+                    pc_is_puppeted_by = ROOT
+                }
+                overlord = {
+                    NOT = { tag = GER }
+                }
+            }
+            ROOT.FROM.FROM.FROM = {
+                NOT = { is_claimed_by = ROOT }
+                NOT = { is_core_of = ROOT }
+            }
+        }
+        ai_desire = 70
+    }
+
+
     nobody_liberate = {
         peace_action_type = { liberate }
         enable = {
@@ -1049,5 +1217,22 @@ peace_ai_desires = {
 			}
         }
         ai_desire = -200
+    }
+    
+    annex_non_core_states = {   #avoid rump states in states that aren't cored by anyone - counteracts democracy_owner_does_not_have_core
+        peace_action_type = { take_states }
+        enable = {
+            has_government = democratic
+            ROOT.FROM.FROM.FROM = {
+                NOT = {
+                    any_country = {
+                        PREV = {
+                            is_core_of = PREV
+                        }
+                    }
+                }
+            }
+        }
+        ai_desire = 50
     }
 }
