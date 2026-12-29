@@ -100,12 +100,27 @@ eaw_alert_update_gui = {
 # args: temp_target (type TAG)
 eaw_alert_send_imminent_declaration_of_war = {
 	hidden_effect = {
+		# Countries ROOT is currently preparing to attack, needed to clear the alert correctly
+		ROOT = {
+			if = {
+				limit = {
+					NOT = {
+						is_in_array = { eaw_alert_imminent_declaration_targets = temp_target }
+					}
+				}
+				add_to_array = { eaw_alert_imminent_declaration_targets = temp_target }
+			}
+		}
 		every_country = {
 			limit = {
+				NOT = {
+					tag = ROOT
+					is_ally_with = ROOT
+				}
 				OR = {
 					tag = var:temp_target
 					is_ally_with = var:temp_target
-					is_guaranteed_by = var:temp_target
+					has_guaranteed = var:temp_target
 				}
 			}
 			set_temp_variable = { alert_id = token:eaw_alert_imminent_declaration_of_war }
@@ -142,12 +157,33 @@ eaw_alert_send_imminent_declaration_of_war = {
 # args: temp_target (type TAG)
 eaw_clear_alert_imminent_declaration_of_war = {
 	hidden_effect = {
+		ROOT = {
+			if = {
+				limit = {
+					is_in_array = { eaw_alert_imminent_declaration_targets = temp_target }
+				}
+				remove_from_array = { eaw_alert_imminent_declaration_targets = temp_target }
+			}
+		}
 		every_country = {
 			limit = {
+				NOT = { tag = ROOT }
+				is_in_array = { eaw_alert_list_of_imminent_declaration = ROOT }
 				OR = {
 					tag = var:temp_target
 					is_ally_with = var:temp_target
-					is_guaranteed_by = var:temp_target
+					has_guaranteed = var:temp_target
+					# Was alerted, but has since lost its ties to the target or the target is gone
+					NOT = {
+						any_of_scopes = {
+							array = ROOT.eaw_alert_imminent_declaration_targets
+							OR = {
+								tag = PREV
+								is_ally_with = PREV
+								is_guaranteed_by = PREV
+							}
+						}
+					}
 				}
 			}
 			if = {
