@@ -1,0 +1,488 @@
+TRD_branch_init = {
+    if = { 
+        limit = { NOT = { has_country_flag = TRD_branch_initialized } }
+        set_country_flag = TRD_branch_initialized
+		#
+		set_variable = { TRD_branch_currency = 1200 }
+		set_variable = { TRD_branch_income_domestic_mult = 8 }
+		set_variable = { TRD_branch_income_trade_mult = 20 }
+		set_variable = { TRD_branch_income_offmap_mult = 25 }
+		set_variable = { TRD_branch_monthly_income = 0 }
+        #
+        set_variable = { TRD_branch_panel_open = 0 }
+		set_variable = { TRD_branch_side_mode = 0 }
+		set_variable = { TRD_branch_selected_state = 0 }
+		set_variable = { TRD_branch_selected_slot = 0 }
+		set_variable = { TRD_branch_gui_dirty = 1 }
+        #
+        clear_array = TRD_branch_states
+        set_variable = { TRD_branch_count = 0 }
+        set_variable = { TRD_branch_offmap_civs = 0 }
+		set_variable = { TRD_branch_offmap_mils = 0 }
+		set_variable = { TRD_branch_offmap_docks = 0 }
+        set_variable = { TRD_branch_limit = 4 }
+		#
+		add_dynamic_modifier = { modifier = TRD_branch_country_ree_modifier }
+		set_variable = { TRD_branch_total_oil = 0 }
+		set_variable = { TRD_branch_total_aluminium = 0 }
+		set_variable = { TRD_branch_total_rubber = 0 }
+		set_variable = { TRD_branch_total_tungsten = 0 }
+		set_variable = { TRD_branch_total_steel = 0 }
+		set_variable = { TRD_branch_total_chromium = 0 }
+		set_variable = { TRD_branch_total_coal = 0 }
+		set_variable = { TRD_branch_total_crystals = 0 }
+		set_variable = { TRD_branch_bank_income = 0 }
+    }
+}
+
+
+TRD_branch_update_state_snapshot = {
+    set_variable = { TRD_branch_state_civs = building_level@industrial_complex }
+    set_variable = { TRD_branch_state_mils = building_level@arms_factory }
+    set_variable = { TRD_branch_state_docks = building_level@dockyard }
+	set_variable = { ROOT.TRD_branch_state_owner = owner }
+    set_variable = { TRD_branch_max_slots = 1 }
+    if = { 
+        limit = { check_variable = { var = TRD_branch_state_civs value = 5 compare = greater_than_or_equals } }
+        set_variable = { TRD_branch_max_slots = 2 }
+    }
+    if = { 
+        limit = { check_variable = { var = TRD_branch_state_civs value = 10 compare = greater_than_or_equals } }
+        set_variable = { TRD_branch_max_slots = 3 }
+    }
+    if = {
+	limit = { check_variable = { TRD_branch_active = 0 } }
+	set_variable = { TRD_branch_slot_1_icon = 1 }
+	set_variable = { TRD_branch_slot_2_icon = 1 }
+	set_variable = { TRD_branch_slot_3_icon = 1 }
+    }
+}
+
+
+TRD_branch_calc_state_offmap = {
+	set_variable = { TRD_branch_out_civs = 0 }
+	set_variable = { TRD_branch_out_mils = 0 }
+	set_variable = { TRD_branch_out_docks = 0 }
+	if = {
+		limit = {
+			check_variable = { TRD_branch_active > 0 }
+			is_controlled_by = owner
+		}
+		set_temp_variable = { lvl_aie = 0 }
+		if = {
+			limit = { check_variable = { TRD_branch_slot_1 = 1 } }
+			set_temp_variable = { lvl_aie = TRD_branch_slot_1_lvl }
+		}
+		else_if = {
+			limit = { check_variable = { TRD_branch_slot_2 = 1 } }
+			set_temp_variable = { lvl_aie = TRD_branch_slot_2_lvl }
+		}
+		else_if = {
+			limit = { check_variable = { TRD_branch_slot_3 = 1 } }
+			set_temp_variable = { lvl_aie = TRD_branch_slot_3_lvl }
+		}
+		set_temp_variable = { lvl_mie = 0 }
+		if = {
+			limit = { check_variable = { TRD_branch_slot_1 = 2 } }
+			set_temp_variable = { lvl_mie = TRD_branch_slot_1_lvl }
+		}
+		else_if = {
+			limit = { check_variable = { TRD_branch_slot_2 = 2 } }
+			set_temp_variable = { lvl_mie = TRD_branch_slot_2_lvl }
+		}
+		else_if = {
+			limit = { check_variable = { TRD_branch_slot_3 = 2 } }
+			set_temp_variable = { lvl_mie = TRD_branch_slot_3_lvl }
+		}
+		set_temp_variable = { lvl_ree = 0 }
+		if = {
+			limit = { check_variable = { TRD_branch_slot_1 = 3 } }
+			set_temp_variable = { lvl_ree = TRD_branch_slot_1_lvl }
+		}
+		else_if = {
+			limit = { check_variable = { TRD_branch_slot_2 = 3 } }
+			set_temp_variable = { lvl_ree = TRD_branch_slot_2_lvl }
+		}
+		else_if = {
+			limit = { check_variable = { TRD_branch_slot_3 = 3 } }
+			set_temp_variable = { lvl_ree = TRD_branch_slot_3_lvl }
+		}
+
+		if = {
+			limit = { check_variable = { lvl_aie > 0 } }
+			set_temp_variable = { share_pct = 0.25 }
+			if = { limit = { check_variable = { lvl_aie = 2 } } set_temp_variable = { share_pct = 0.12 } }
+			if = { limit = { check_variable = { lvl_aie = 3 } } set_temp_variable = { share_pct = 0.18 } }
+
+			set_temp_variable = { out_val = TRD_branch_state_civs }
+			multiply_temp_variable = { out_val = share_pct }
+			add_to_temp_variable = { out_val = -0.499 }
+			round_temp_variable = out_val
+			if = { limit = { check_variable = { out_val < 0 } } set_temp_variable = { out_val = 0 } }
+			set_variable = { TRD_branch_out_civs = out_val }
+		}
+        if = {
+			limit = { check_variable = { lvl_mie > 0 } }
+			set_temp_variable = { share_pct = 0.25 }
+			if = { limit = { check_variable = { lvl_mie = 2 } } set_temp_variable = { share_pct = 0.12 } }
+			if = { limit = { check_variable = { lvl_mie = 3 } } set_temp_variable = { share_pct = 0.18 } }
+
+			set_temp_variable = { out_val = TRD_branch_state_mils }
+			multiply_temp_variable = { out_val = share_pct }
+			add_to_temp_variable = { out_val = -0.499 }
+			round_temp_variable = out_val
+			if = { limit = { check_variable = { out_val < 0 } } set_temp_variable = { out_val = 0 } }
+			set_variable = { TRD_branch_out_mils = out_val }
+        }
+        if = {
+			limit = { check_variable = { lvl_ree > 0 } }
+			set_temp_variable = { share_pct = 0.25 } 
+			if = { limit = { check_variable = { lvl_ree = 2 } } set_temp_variable = { share_pct = 0.25 } }
+			if = { limit = { check_variable = { lvl_ree = 3 } } set_temp_variable = { share_pct = 0.35 } }
+
+			set_temp_variable = { base_rase = resource@oil }
+			add_to_temp_variable = { base_rase = TRD_branch_out_oil }
+			multiply_temp_variable = { base_rase = share_pct }
+			add_to_temp_variable = { base_rase = -0.499 }
+			round_temp_variable = base_rase
+			if = { limit = { check_variable = { base_rase < 0 } } set_temp_variable = { base_rase = 0 } }
+			set_variable = { TRD_branch_out_oil = base_rase }
+			set_variable = { TRD_branch_take_oil = base_rase }
+			multiply_variable = { TRD_branch_take_oil = -1 }
+
+			set_temp_variable = { base_rase = resource@aluminium }
+			add_to_temp_variable = { base_rase = TRD_branch_out_aluminium }
+			multiply_temp_variable = { base_rase = share_pct }
+			add_to_temp_variable = { base_rase = -0.499 }
+			round_temp_variable = base_rase
+			if = { limit = { check_variable = { base_rase < 0 } } set_temp_variable = { base_rase = 0 } }
+			set_variable = { TRD_branch_out_aluminium = base_rase }
+			set_variable = { TRD_branch_take_aluminium = base_rase }
+			multiply_variable = { TRD_branch_take_aluminium = -1 }
+
+			set_temp_variable = { base_rase = resource@rubber }
+			add_to_temp_variable = { base_rase = TRD_branch_out_rubber }
+			multiply_temp_variable = { base_rase = share_pct }
+			add_to_temp_variable = { base_rase = -0.499 }
+			round_temp_variable = base_rase
+			if = { limit = { check_variable = { base_rase < 0 } } set_temp_variable = { base_rase = 0 } }
+			set_variable = { TRD_branch_out_rubber = base_rase }
+			set_variable = { TRD_branch_take_rubber = base_rase }
+			multiply_variable = { TRD_branch_take_rubber = -1 }
+
+			set_temp_variable = { base_rase = resource@tungsten }
+			add_to_temp_variable = { base_rase = TRD_branch_out_tungsten }
+			multiply_temp_variable = { base_rase = share_pct }
+			add_to_temp_variable = { base_rase = -0.499 }
+			round_temp_variable = base_rase
+			if = { limit = { check_variable = { base_rase < 0 } } set_temp_variable = { base_rase = 0 } }
+			set_variable = { TRD_branch_out_tungsten = base_rase }
+			set_variable = { TRD_branch_take_tungsten = base_rase }
+			multiply_variable = { TRD_branch_take_tungsten = -1 }
+
+			set_temp_variable = { base_rase = resource@steel }
+			add_to_temp_variable = { base_rase = TRD_branch_out_steel }
+			multiply_temp_variable = { base_rase = share_pct }
+			add_to_temp_variable = { base_rase = -0.499 }
+			round_temp_variable = base_rase
+			if = { limit = { check_variable = { base_rase < 0 } } set_temp_variable = { base_rase = 0 } }
+			set_variable = { TRD_branch_out_steel = base_rase }
+			set_variable = { TRD_branch_take_steel = base_rase }
+			multiply_variable = { TRD_branch_take_steel = -1 }
+
+			set_temp_variable = { base_rase = resource@chromium }
+			add_to_temp_variable = { base_rase = TRD_branch_out_chromium }
+			multiply_temp_variable = { base_rase = share_pct }
+			add_to_temp_variable = { base_rase = -0.499 }
+			round_temp_variable = base_rase
+			if = { limit = { check_variable = { base_rase < 0 } } set_temp_variable = { base_rase = 0 } }
+			set_variable = { TRD_branch_out_chromium = base_rase }
+			set_variable = { TRD_branch_take_chromium = base_rase }
+			multiply_variable = { TRD_branch_take_chromium = -1 }
+
+			set_temp_variable = { base_rase = resource@coal }
+			add_to_temp_variable = { base_rase = TRD_branch_out_coal }
+			multiply_temp_variable = { base_rase = share_pct }
+			add_to_temp_variable = { base_rase = -0.499 }
+			round_temp_variable = base_rase
+			if = { limit = { check_variable = { base_rase < 0 } } set_temp_variable = { base_rase = 0 } }
+			set_variable = { TRD_branch_out_coal = base_rase }
+			set_variable = { TRD_branch_take_coal = base_rase }
+			multiply_variable = { TRD_branch_take_coal = -1 }
+
+			set_temp_variable = { base_rase = resource@crystals }
+			add_to_temp_variable = { base_rase = TRD_branch_out_crystals }
+			multiply_temp_variable = { base_rase = share_pct }
+			add_to_temp_variable = { base_rase = -0.499 }
+			round_temp_variable = base_rase
+			if = { limit = { check_variable = { base_rase < 0 } } set_temp_variable = { base_rase = 0 } }
+			set_variable = { TRD_branch_out_crystals = base_rase }
+			set_variable = { TRD_branch_take_crystals = base_rase }
+			multiply_variable = { TRD_branch_take_crystals = -1 }
+
+			if = { limit = { NOT = { has_dynamic_modifier = { modifier = TRD_branch_state_ree_modifier } } } add_dynamic_modifier = { modifier = TRD_branch_state_ree_modifier } }
+			force_update_dynamic_modifier = yes
+        }
+		else = { 
+			TRD_branch_clear_state_ree = yes
+		}
+	}
+	else = {
+		TRD_branch_clear_state_ree = yes
+	}
+}
+
+TRD_branch_clear_state_ree = {
+	set_variable = { TRD_branch_out_oil = 0 }
+	set_variable = { TRD_branch_out_aluminium = 0 }
+	set_variable = { TRD_branch_out_rubber = 0 }
+	set_variable = { TRD_branch_out_tungsten = 0 }
+	set_variable = { TRD_branch_out_steel = 0 }
+	set_variable = { TRD_branch_out_chromium = 0 }
+	set_variable = { TRD_branch_out_coal = 0 }
+	set_variable = { TRD_branch_out_crystals = 0 }
+	#
+	set_variable = { TRD_branch_take_oil = 0 }
+	set_variable = { TRD_branch_take_aluminium = 0 }
+	set_variable = { TRD_branch_take_rubber = 0 }
+	set_variable = { TRD_branch_take_tungsten = 0 }
+	set_variable = { TRD_branch_take_steel = 0 }
+	set_variable = { TRD_branch_take_chromium = 0 }
+	set_variable = { TRD_branch_take_coal = 0 }
+	set_variable = { TRD_branch_take_crystals = 0 }
+	if = { limit = { has_dynamic_modifier = { modifier = TRD_branch_state_ree_modifier } } remove_dynamic_modifier = { modifier = TRD_branch_state_ree_modifier } }
+}
+
+
+TRD_branch_recalc_all = { 
+    set_variable = { TRD_branch_count = 0 }
+    set_temp_variable = { target_civs = 0 }
+    set_temp_variable = { target_mils = 0 }
+    set_temp_variable = { target_docks = 0 }
+	set_variable = { TRD_branch_total_oil = 0 }
+	set_variable = { TRD_branch_total_aluminium = 0 }
+	set_variable = { TRD_branch_total_rubber = 0 }
+	set_variable = { TRD_branch_total_tungsten = 0 }
+	set_variable = { TRD_branch_total_steel = 0 }
+	set_variable = { TRD_branch_total_chromium = 0 }
+	set_variable = { TRD_branch_total_coal = 0 }
+	set_variable = { TRD_branch_total_crystals = 0 }
+    for_each_loop = {
+        array = TRD_branch_states
+        value = state_id
+        var:state_id = {
+            if = {
+                limit = { check_variable = { TRD_branch_active > 0 } }
+				TRD_branch_update_state_snapshot = yes
+				TRD_branch_calc_state_offmap = yes
+				add_to_variable = { TRD.TRD_branch_total_oil = TRD_branch_out_oil }
+				add_to_variable = { TRD.TRD_branch_total_aluminium = TRD_branch_out_aluminium }
+				add_to_variable = { TRD.TRD_branch_total_rubber = TRD_branch_out_rubber }
+				add_to_variable = { TRD.TRD_branch_total_tungsten = TRD_branch_out_tungsten }
+				add_to_variable = { TRD.TRD_branch_total_steel = TRD_branch_out_steel }
+				add_to_variable = { TRD.TRD_branch_total_chromium = TRD_branch_out_chromium }
+				add_to_variable = { TRD.TRD_branch_total_coal = TRD_branch_out_coal }
+				add_to_variable = { TRD.TRD_branch_total_crystals = TRD_branch_out_crystals }
+                set_temp_variable = { s_civs = TRD_branch_out_civs }
+				set_temp_variable = { s_mils = TRD_branch_out_mils }
+				set_temp_variable = { s_docks = TRD_branch_out_docks }
+				TRD = {
+					add_to_variable = { TRD_branch_count = 1 }
+					add_to_temp_variable = { target_civs = s_civs }
+					add_to_temp_variable = { target_mils = s_mils }
+					add_to_temp_variable = { target_docks = s_docks }
+				}
+            }
+        }
+    }
+	set_variable = { TRD_branch_target_civs = target_civs }
+    set_variable = { TRD_branch_target_mils = target_mils }
+    set_variable = { TRD_branch_target_docks = target_docks }
+	set_temp_variable = { delta_civs = TRD_branch_target_civs }
+	subtract_from_temp_variable = { delta_civs = TRD_branch_offmap_civs }
+	if = {
+		limit = { NOT = { check_variable = { delta_civs = 0 } } }
+	    set_variable = { TRD_branch_offmap_civs = TRD_branch_target_civs }
+		add_offsite_building = { type = industrial_complex level = delta_civs }
+	}
+	set_temp_variable = { delta_mils = TRD_branch_target_mils }
+	subtract_from_temp_variable = { delta_mils = TRD_branch_offmap_mils }
+	if = {
+		limit = { NOT = { check_variable = { delta_mils = 0 } } }
+	    set_variable = { TRD_branch_offmap_mils = TRD_branch_target_mils }
+		add_offsite_building = { type = arms_factory level = delta_mils }
+	}
+	set_temp_variable = { delta_docks = TRD_branch_target_docks }
+	subtract_from_temp_variable = { delta_docks = TRD_branch_offmap_docks }
+	if = {
+		limit = { NOT = { check_variable = { delta_docks = 0 } } }
+	    set_variable = { TRD_branch_offmap_docks = TRD_branch_target_docks }
+		add_offsite_building = { type = dockyard level = delta_docks }
+	}
+	force_update_dynamic_modifier = yes
+	add_to_variable = { TRD_branch_gui_dirty = 1 }
+}
+
+
+TRD_branch_open_in_state = {
+	TRD = { subtract_from_variable = { TRD_branch_currency = 300 } }
+	set_variable = { TRD_branch_active = 1 }
+	#
+	set_variable = { TRD_branch_slot_1 = 0 }
+	set_variable = { TRD_branch_slot_2 = 0 }
+	set_variable = { TRD_branch_slot_3 = 0 }
+	#
+	set_variable = { TRD_branch_slot_1_lvl = 0 }
+	set_variable = { TRD_branch_slot_2_lvl = 0 }
+	set_variable = { TRD_branch_slot_3_lvl = 0 }
+	#
+	set_variable = { TRD_branch_slot_1_icon = 1 }
+	set_variable = { TRD_branch_slot_2_icon = 1 }
+	set_variable = { TRD_branch_slot_3_icon = 1 }
+	#
+	add_to_array = { TRD.TRD_branch_states = THIS }
+	TRD = { TRD_branch_recalc_all = yes }
+}
+
+
+TRD_branch_close_in_state = {
+	set_variable = { TRD_branch_active = 0 }
+	#
+	set_variable = { TRD_branch_slot_1 = 0 }
+	set_variable = { TRD_branch_slot_2 = 0 }
+	set_variable = { TRD_branch_slot_3 = 0 }
+	#
+	set_variable = { TRD_branch_slot_1_lvl = 0 }
+	set_variable = { TRD_branch_slot_2_lvl = 0 }
+	set_variable = { TRD_branch_slot_3_lvl = 0 }
+	#
+	set_variable = { TRD_branch_slot_1_icon = 1 }
+	set_variable = { TRD_branch_slot_2_icon = 1 }
+	set_variable = { TRD_branch_slot_3_icon = 1 }
+	#
+	set_variable = { TRD_branch_out_civs = 0 }
+	set_variable = { TRD_branch_out_mils = 0 }
+	set_variable = { TRD_branch_out_docks = 0 }
+	#
+	TRD_branch_clear_state_ree = yes
+	remove_from_array = { TRD.TRD_branch_states = THIS }
+	TRD = { TRD_branch_recalc_all = yes }
+}
+
+
+TRD_branch_build_in_slot = {
+	TRD = { subtract_from_variable = { TRD_branch_currency = 200 } }
+	set_temp_variable = { icon_frame = building_type }
+	if = {
+		limit = { check_variable = { building_type = 3 } }
+		set_temp_variable = { icon_frame = 34 }
+	}
+	else_if = {
+		limit = { check_variable = { building_type = 4 } }
+		set_temp_variable = { icon_frame = 21 }
+	}
+	if = {
+		limit = { check_variable = { slot_num = 1 } }
+		set_variable = { TRD_branch_slot_1 = building_type }
+		set_variable = { TRD_branch_slot_1_lvl = 1 }
+		set_variable = { TRD_branch_slot_1_icon = icon_frame }
+	}
+	if = {
+		limit = { check_variable = { slot_num = 2 } }
+		set_variable = { TRD_branch_slot_2 = building_type }
+		set_variable = { TRD_branch_slot_2_lvl = 1 }
+		set_variable = { TRD_branch_slot_2_icon = icon_frame }
+	}
+	if = {
+		limit = { check_variable = { slot_num = 3 } }
+		set_variable = { TRD_branch_slot_3 = building_type }
+		set_variable = { TRD_branch_slot_3_lvl = 1 }
+		set_variable = { TRD_branch_slot_3_icon = icon_frame }
+	}
+	TRD = { TRD_branch_recalc_all = yes }
+}
+
+
+TRD_branch_calc_monthly_income = {
+	set_variable = { TRD_branch_monthly_income = 0 }
+	set_temp_variable = { domestic_civs = 0 }
+	every_controlled_state = { add_to_temp_variable = { domestic_civs = building_level@industrial_complex } }
+	set_temp_variable = { trade_civs = 0 }
+	set_temp_variable = { trade_civs = num_of_civilian_factories }
+	subtract_from_temp_variable = { trade_civs = domestic_civs }
+	subtract_from_temp_variable = { trade_civs = TRD_branch_offmap_civs }
+	if = {
+		limit = { check_variable = { trade_civs < 0 } }
+		set_temp_variable = { trade_civs = 0 }
+	}
+	set_temp_variable = { offmap_civs = TRD_branch_offmap_civs }
+	multiply_temp_variable = { domestic_civs = TRD_branch_income_domestic_mult }
+	multiply_temp_variable = { trade_civs = TRD_branch_income_trade_mult }
+	multiply_temp_variable = { offmap_civs = TRD_branch_income_offmap_mult }
+	add_to_variable = { TRD_branch_monthly_income = domestic_civs }
+	add_to_variable = { TRD_branch_monthly_income = trade_civs }
+	add_to_variable = { TRD_branch_monthly_income = offmap_civs }
+	add_to_variable = { TRD_branch_currency = TRD_branch_monthly_income }
+	add_to_variable = { TRD_branch_gui_dirty = 1 }
+}
+
+
+@UPGRADE_COST_LVL_2 = 300
+@UPGRADE_COST_LVL_3 = 400
+
+TRD_branch_upgrade_slot = {
+	if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 1 } check_variable = { TRD_branch_slot_1_lvl = 1 } } 
+		TRD = { subtract_from_variable = { TRD_branch_currency = @UPGRADE_COST_LVL_2 } }
+		add_to_variable = { TRD_branch_slot_1_lvl = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+	else_if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 1 } check_variable = { TRD_branch_slot_1_lvl = 2 } } 
+		TRD = { subtract_from_variable = { TRD_branch_currency = @UPGRADE_COST_LVL_3 } }
+		add_to_variable = { TRD_branch_slot_1_lvl = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+
+	if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 2 } check_variable = { TRD_branch_slot_2_lvl = 1 } } 
+		TRD = { subtract_from_variable = { TRD_branch_currency = @UPGRADE_COST_LVL_2 } }
+		add_to_variable = { TRD_branch_slot_2_lvl = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+	else_if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 2 } check_variable = { TRD_branch_slot_2_lvl = 2 } } 
+		TRD = { subtract_from_variable = { TRD_branch_currency = @UPGRADE_COST_LVL_3 } }
+		add_to_variable = { TRD_branch_slot_2_lvl = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+
+	if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 3 } check_variable = { TRD_branch_slot_3_lvl = 1 } } 
+		TRD = { subtract_from_variable = { TRD_branch_currency = @UPGRADE_COST_LVL_2 } }
+		add_to_variable = { TRD_branch_slot_3_lvl = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+	else_if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 3 } check_variable = { TRD_branch_slot_3_lvl = 2 } } 
+		TRD = { subtract_from_variable = { TRD_branch_currency = @UPGRADE_COST_LVL_3 } }
+		add_to_variable = { TRD_branch_slot_3_lvl = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+}
+
+
+TRD_branch_demolish_slot = {
+	if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 1 } }
+		set_variable = { TRD_branch_slot_1 = 0 }
+		set_variable = { TRD_branch_slot_1_lvl = 0 }
+		set_variable = { TRD_branch_slot_1_icon = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+	else_if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 2 } }
+		set_variable = { TRD_branch_slot_2 = 0 }
+		set_variable = { TRD_branch_slot_2_lvl = 0 }
+		set_variable = { TRD_branch_slot_2_icon = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+	else_if = { limit = { check_variable = { ROOT.TRD_branch_selected_slot = 3 } }
+		set_variable = { TRD_branch_slot_3 = 0 }
+		set_variable = { TRD_branch_slot_3_lvl = 0 }
+		set_variable = { TRD_branch_slot_3_icon = 1 }
+		TRD = { TRD_branch_recalc_all = yes }
+	}
+}
