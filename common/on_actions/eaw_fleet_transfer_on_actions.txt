@@ -1,0 +1,92 @@
+on_actions = {
+	on_before_peace_conference_start = {
+		effect = {
+			add_to_array = { global.nations_in_PC = ROOT }
+			if = {
+				limit = {
+					check_variable = { FROM.num_ships > 0 }
+					ROOT = { NOT = { any_owned_state = { is_coastal = yes } } }
+				}
+				set_global_flag = EAW_transfer_navy_to_landlock
+				add_to_array = { global.navy_losers_in_PC = FROM }
+				FROM = { transfer_navy = { target = ZZZ } }
+			}
+		}
+	}
+	on_peaceconference_ended = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = EAW_transfer_navy_to_landlock
+				}
+				if = { # Prioritise giving navy to player
+					limit = {
+						any_of_scopes = {
+							array = global.nations_in_PC
+							is_ai = no
+							any_owned_state = { is_coastal = yes }
+						}
+					}
+					random_scope_in_array = {
+						array = global.nations_in_PC
+						limit = {
+							is_ai = no
+							any_owned_state = { is_coastal = yes }
+						}
+						ZZZ = { transfer_navy = { target = PREV } }
+					}
+				}
+				else_if = {
+					limit = {
+						any_of_scopes = {
+							array = global.navy_losers_in_PC
+							OVERLORD = { is_ai = no }
+							any_owned_state = { is_coastal = yes }
+						}
+					}
+					random_scope_in_array = {
+						array = global.navy_losers_in_PC
+						limit = {
+							OVERLORD = { is_ai = no }
+							any_owned_state = { is_coastal = yes }
+						}
+						ZZZ = { transfer_navy = { target = PREV } }
+					}
+				}
+				else_if = { # Fallback to random non-landlocked nation
+					limit = {
+						any_of_scopes = {
+							array = global.nations_in_PC
+							any_owned_state = { is_coastal = yes }
+						}
+					}
+					random_scope_in_array = {
+						array = global.nations_in_PC
+						limit = {
+							any_owned_state = { is_coastal = yes }
+						}
+						ZZZ = { transfer_navy = { target = PREV } }
+					}
+				}
+				else_if = {
+					limit = {
+						any_of_scopes = {
+							array = global.navy_losers_in_PC
+							any_owned_state = { is_coastal = yes }
+						}
+					}
+					random_scope_in_array = {
+						array = global.navy_losers_in_PC
+						limit = {
+							any_owned_state = { is_coastal = yes }
+						}
+						ZZZ = { transfer_navy = { target = PREV } }
+					}
+				}
+				clr_global_flag = EAW_transfer_navy_to_landlock
+			}
+			clear_array = global.nations_in_PC
+			clear_array = global.navy_losers_in_PC
+		}
+	}
+}
