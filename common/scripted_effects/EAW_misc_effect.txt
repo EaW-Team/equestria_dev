@@ -1938,8 +1938,10 @@ modify_var_stg_construction_2 = {
 	else_if = {
 		limit = {
 			has_war = no
-			NOT = { has_food_shortages_STG = yes }
-			NOT = { has_idea = incomplete_industrialization }
+			NOT = {
+				has_food_shortages_STG = yes
+				has_idea = incomplete_industrialization
+			}
 		}
 		add_to_variable = { var = palace_construction value = 5 }
 	}
@@ -2354,9 +2356,9 @@ restore_previous_manpower_function = {
 	hidden_effect = {
 		if = {
 			limit = { has_variable = previous_country_manpower_se }
-			set_variable = { current_country_manpower_se = manpower_k }
+			set_variable = { current_country_manpower_se = { value = manpower_k subtract = previous_country_manpower_se } }
 			#log = "previous_country_manpower_se: [?previous_country_manpower_se] current_country_manpower_se: [?current_country_manpower_se]"
-			subtract_from_variable = { current_country_manpower_se = previous_country_manpower_se }
+
 			#log = "difference: [?current_country_manpower_se]"
 			while_loop_effect = {
 				limit = { check_variable = { current_country_manpower_se > 99 } }
@@ -3543,6 +3545,23 @@ set_continent_flags_on_every_possible_country = {
 	}
 }
 
+find_state_of_ROOT_closest_to_THIS = {
+	set_temp_variable = { closest_state = 0 }
+	set_temp_variable = { current_minimum = 8000 } # more than the size of the map
+	for_each_scope_loop = {
+		array = ROOT.controlled_states
+		for_each_scope_loop = {
+			array = PREV.controlled_states
+			set_temp_variable = { distance = distance_to@PREV }
+			if = {
+				limit = { check_variable = { distance < current_minimum } }
+				set_temp_variable = { current_minimum = distance }
+				set_temp_variable = { closest_state = PREV }
+			}
+		}
+	}
+}
+
 # Not perfect, but gets the job done
 build_air_base = {
 	set_temp_variable = { built_airport = 0 }
@@ -3651,7 +3670,7 @@ build_air_base = {
 					limit = {
 						has_war_with = ROOT
 					}
-					set_temp_variable = { closest_state = ROOT.closest_state_to@THIS }
+					find_state_of_ROOT_closest_to_THIS = yes
 				}
 				random_controlled_state = {
 					limit = {
@@ -3688,7 +3707,7 @@ build_air_base = {
 							ROOT.potential_and_current_enemies = THIS
 						}
 					}
-					set_temp_variable = { closest_state = ROOT.closest_state_to@THIS }
+					find_state_of_ROOT_closest_to_THIS = yes
 				}
 				random_controlled_state = {
 					limit = {
@@ -3727,16 +3746,10 @@ build_air_base = {
 				random_country = {
 					limit = {
 						ROOT = {
-							OR = {
-								check_variable = { ai_strategy_conquer@PREV > 0 }
-								check_variable = { ai_strategy_antagonize@PREV > 0 }
-								check_variable = { ai_strategy_declare_war@PREV > 0 }
-								check_variable = { ai_strategy_prepare_for_war@PREV > 0 }
-								check_variable = { ai_strategy_contain@PREV > 0 }
-							}
+							check_expr = { value = ai_strategy_conquer@PREV greater_than = 0 or = { value = ai_strategy_antagonize@PREV greater_than = 0 } or = { value = ai_strategy_declare_war@PREV greater_than = 0 } or = { value = ai_strategy_prepare_for_war@PREV greater_than = 0 } or = { value = ai_strategy_contain@PREV greater_than = 0 } }
 						}
 					}
-					set_temp_variable = { closest_state = ROOT.closest_state_to@THIS }
+					find_state_of_ROOT_closest_to_THIS = yes
 					set_temp_variable = { probable_enemy = THIS }
 				}
 				log = "build_air_base: [?Root.GetTag] has strats against [?probable_enemy.GetTag]"
