@@ -71,6 +71,7 @@ scripted_gui = {
 			ROOT = {
 				tag = KXN
 				is_ai = no
+				NOT = { has_country_flag = KXN_Nirik_Kirin_Disabled_Flag }
 			}
 		}
 
@@ -284,6 +285,9 @@ scripted_gui = {
 				has_state_flag = KXN_STATE_FALL_TOGGLED_FLAG
 				KXN = { NOT = { has_country_flag = KXN_OCCUPY_STATE_EFFECT_PROCURE } }
 			}
+			KXN_CF_OCCUPY_BUTTON_click_enabled = {
+				NOT = { KXN = { has_political_power < 15 } }
+			}
 			KXN_CF_PROCURE_BUILDINGS_TITLE_visible = {
 				has_state_flag = KXN_STATE_FALL_TOGGLED_FLAG
 				KXN = { has_country_flag = KXN_OCCUPY_STATE_EFFECT_PROCURE }
@@ -295,6 +299,17 @@ scripted_gui = {
 			KXN_CF_PROCURE_BUTTON_visible = {
 				has_state_flag = KXN_STATE_FALL_TOGGLED_FLAG
 				KXN = { has_country_flag = KXN_OCCUPY_STATE_EFFECT_PROCURE }
+			}
+			KXN_CF_PROCURE_BUTTON_click_enabled = {
+				if = {
+					limit = {
+						OR = {
+							check_expr = { value = building_level@arms_factory greater_than = 0 or = { value = building_level@industrial_complex greater_than = 0 } or = { value = building_level@dockyard greater_than = 0 } or = { value = building_level@synthetic_refinery greater_than = 0 } or = { value = building_level@fuel_silo greater_than = 0 } }
+							KXN = { has_country_flag = KXN_Lan_Kir_Needs_Enabled_Flag }
+						}
+					}
+					NOT = { KXN = { has_political_power < 25 } }
+				}
 			}
 			KXN_CF_PILLAGE_RESOURCES_TITLE_visible = { has_state_flag = KXN_STATE_FALL_TOGGLED_FLAG }
 			KXN_CF_PILLAGE_BUTTON_TITLE_visible = { has_state_flag = KXN_STATE_FALL_TOGGLED_FLAG }
@@ -328,6 +343,42 @@ scripted_gui = {
 		visible = { always = yes }
 
 		window_name = "KXN_Airship_SGUI"
+	}
+	KXN_Militarch_Chess_Category_SGUI = {
+		context_type = decision_category
+		parent_window_token = decision_tab
+		dirty = KXN.KXN_SGUI_Dirty_Var
+		
+		visible = {
+			ROOT = {
+				has_global_flag = KXN_Quadripartition_Happened
+				is_subject = no
+				is_ai = no
+				tag = KXN
+			}
+		}
+
+		window_name = "KXN_Militarch_Chess_SGUI"
+		
+		triggers = {
+			KXN_Concord_flag_l_Prairie_visible = { has_cosmetic_tag = KXN_Concord }
+			KXN_Coprincipate_flag_l_Prairie_visible = { has_cosmetic_tag = KXN_Coprincipate }
+			KXN_Militarch_Chess_Prairie_Nirik_visible = {
+				check_variable = { KXN.KXN_Nirik_Counter_Var > 0 }
+			}
+			KXN_Militarch_Chess_Wildfire_Nirik_visible = {
+				check_variable = { KXN.KXN_Nirik_Counter_Var > 0 }
+			}
+			KXN_Militarch_Chess_Bonfire_Nirik_visible = {
+				check_variable = { KXN.KXN_Nirik_Counter_Var > 0 }
+			}
+			KXN_Militarch_Chess_Bonfire_click_enabled = { KXH = { exists = yes } }
+			KXN_Militarch_Chess_Bonfire_Nirik_click_enabled = { KXH = { exists = yes } }
+			KXN_Command_flag_l_Bonfire_click_enabled = { KXH = { exists = yes } }
+			KXN_Militarch_Chess_Wildfire_click_enabled = { KXK = { exists = yes } }
+			KXN_Militarch_Chess_Wildfire_Nirik_click_enabled = { KXK = { exists = yes } }
+			KXN_March_flag_l_Wildfire_click_enabled = { KXK = { exists = yes } }
+		}
 	}
 	KXN_Remnant_Decision_Category_SGUI = {
 		context_type = decision_category
@@ -755,6 +806,68 @@ scripted_gui = {
 				}
 				add_to_variable = { KXN.KXN_SGUI_Dirty_Var = 1 }
 			}
+			KXN_Favoured_Subject_Glow_click = {
+				if = {
+					limit = { KXN = { has_country_flag = KXN_Favoured_Subject_Open_Flag } }
+					KXN = { clr_country_flag = KXN_Favoured_Subject_Open_Flag }
+				}
+				else = {
+					clear_array = KXN.KXN_Subject_Sorted_Permanent_List
+					get_sorted_scored_countries_temp = {
+						scorer = KXN_Subject_Strength_Scorer
+						array = KXN_Subject_Sorted_List
+						scores = KXN_Subject_Sorted_Score
+					}
+					for_each_scope_loop = {
+						array = KXN_Subject_Sorted_List
+						add_to_array = { KXN.KXN_Subject_Sorted_Permanent_List = THIS }
+					}
+					for_each_scope_loop = {
+						array = KXN.subjects
+						if = {
+							limit = {
+								KXN_IS_VASSAL_TRIGGER = no
+								KXN_IS_SATELLITE_TRIGGER = no
+								NOT = { is_in_array = { KXN.KXN_Subject_Sorted_Permanent_List = THIS } }
+							}
+							add_to_array = { KXN.KXN_Subject_Sorted_Permanent_List = THIS }
+						}
+					}
+					KXN = { set_country_flag = KXN_Favoured_Subject_Open_Flag }
+				}
+				add_to_variable = { KXN.KXN_SGUI_Dirty_Var = 1 }
+			}
+			KXN_Favoured_Subject_Open_Button_click = {
+				if = {
+					limit = { KXN = { has_country_flag = KXN_Favoured_Subject_Open_Flag } }
+					KXN = { clr_country_flag = KXN_Favoured_Subject_Open_Flag }
+				}
+				else = {
+					clear_array = KXN.KXN_Subject_Sorted_Permanent_List
+					get_sorted_scored_countries_temp = {
+						scorer = KXN_Subject_Strength_Scorer
+						array = KXN_Subject_Sorted_List
+						scores = KXN_Subject_Sorted_Score
+					}
+					for_each_scope_loop = {
+						array = KXN_Subject_Sorted_List
+						add_to_array = { KXN.KXN_Subject_Sorted_Permanent_List = THIS }
+					}
+					for_each_scope_loop = {
+						array = KXN.subjects
+						if = {
+							limit = {
+								KXN_IS_VASSAL_TRIGGER = no
+								KXN_IS_SATELLITE_TRIGGER = no
+								NOT = { is_in_array = { KXN.KXN_Subject_Sorted_Permanent_List = THIS } }
+							}
+							add_to_array = { KXN.KXN_Subject_Sorted_Permanent_List = THIS }
+						}
+					}
+					KXN = { set_country_flag = KXN_Favoured_Subject_Open_Flag }
+				}
+				add_to_variable = { KXN.KXN_SGUI_Dirty_Var = 1 }
+			}
 		}
 
 		properties = {
@@ -781,6 +894,12 @@ scripted_gui = {
 			}
 			KXN_Puppet_Frame_8 = {
 				frame = KXN.KXN_Puppet_Frame_8_Var
+			}
+			return_button = {
+				frame = 0
+			}
+			KXN_Favoured_Subject_Open_Button = {
+				image = "[KFS.GetFlag]"
 			}
 		}
 		
@@ -977,6 +1096,15 @@ scripted_gui = {
 					num_of_controlled_states > 0
 				}
 			}
+			KXN_Favoured_Subject_Glow_click_enabled = {
+				num_subjects > 8
+			}
+			KXN_Favoured_Subject_Open_Button_visible = {
+				KFS = {
+					exists = yes
+					is_subject_of = KXN
+				}
+			}
 		}
 	}
 	
@@ -1016,6 +1144,529 @@ scripted_gui = {
 		effects = {
 			KXN_Flag_Atlas_Window_Close_click = {
 				clr_country_flag = KXN_Flag_Atlas_Flag
+				add_to_variable = { KXN.KXN_SGUI_Dirty_Var = 1 }
+			}
+		}
+	}
+	
+	KXN_History_Icon = {
+		context_type = player_context
+		parent_window_token = politics_tab
+		dirty = KXN.KXN_SGUI_Dirty_Var
+
+		visible = {
+			ROOT = {
+				original_tag = KXN
+				is_ai = no
+			}
+		}
+
+		window_name = "KXN_History_Icon_Window"
+
+		triggers = {
+		}
+
+		properties = {
+        }
+
+		triggers = {
+			KXN_History_Icon_Glow_visible = {
+				has_country_flag = KXN_History_Icon_Glow_Flag
+			}
+		}
+
+		effects = {
+			KXN_History_Icon_Button_click = {
+				if = {
+					limit = {
+						has_country_flag = KXN_History_Entry_Flag
+					}
+					clr_country_flag = KXN_History_Entry_Flag
+				}
+				else = {
+					set_country_flag = KXN_History_Entry_Flag
+				}
+				clr_country_flag = KXN_History_Icon_Glow_Flag
+				add_to_variable = { KXN.KXN_SGUI_Dirty_Var = 1 }
+			}
+			KXN_Cheat_Button_0_click = {
+				country_event = { id = lan_kir_cheat.3 }
+			}
+			KXN_Cheat_Button_1_click = {
+				country_event = { id = lan_kir_cheat.7 }
+			}
+			KXN_Cheat_Button_2_click = {
+				country_event = { id = lan_kir_cheat.4 }
+			}
+			KXN_Cheat_Button_3_click = {
+				country_event = { id = lan_kir_cheat.6 }
+			}
+			KXN_Cheat_Button_4_click = {
+				country_event = { id = lan_kir_cheat.5 }
+			}
+			KXN_Cheat_Button_5_click = {
+				country_event = { id = lan_kir_cheat.8 }
+			}
+			KXN_Cheat_Button_6_click = {
+				country_event = { id = lan_kir_cheat.9 }
+			}
+			KXN_Cheat_Button_7_click = {
+				country_event = { id = lan_kir_cheat.11 }
+			}
+			KXN_Cheat_Button_8_click = {
+				country_event = { id = lan_kir_cheat.12 }
+			}
+		}
+	}
+
+	KXN_History_Entry = {
+		context_type = player_context
+		dirty = KXN.KXN_SGUI_Dirty_Var
+
+		visible = {
+			ROOT = {
+				tag = KXN
+				is_ai = no
+				has_country_flag = KXN_History_Entry_Flag
+			}
+		}
+
+		window_name = "KXN_History_Entry_Window"
+
+		properties = {
+		}
+
+		triggers = {
+		}
+
+		effects = {
+			KXN_History_Entry_Close_Button_click = {
+				clr_country_flag = KXN_History_Entry_Flag
+				clr_country_flag = KXN_History_Icon_Glow_Flag
+				add_to_variable = { KXN.KXN_SGUI_Dirty_Var = 1 }
+			}
+		}
+	}
+	
+	KXN_Time_Spent_In_State_GUI = {
+		context_type = selected_state_context
+		parent_window_token = selected_state_view
+
+		visible = {
+			ROOT = {
+				tag = KXN
+				is_ai = no
+				has_country_flag = KXN_Time_Spent_In_State_GUI_Flag
+				divisions_in_state = {
+					size > 0
+					state = PREV
+				}
+			}
+			NOT = { is_controlled_by = KXN }
+			OR = {
+				OWNER = {
+					has_volunteers_amount_from = {
+						tag = KXN
+						count > 0
+					}
+				}
+				controller = {
+					has_volunteers_amount_from = {
+						tag = KXN
+						count > 0
+					}
+				}
+			}
+		}
+
+		window_name = "KXN_Time_Spent_In_State_GUI_Window"
+
+		effects = {
+			KXN_State_Time_Button_1_click = {
+				if = {
+					limit = {
+						check_variable = { KXN_State_Time_Button_1_Frame < 2 }
+					}
+					set_variable = { KXN_State_Time_Button_1_Frame = 2 }
+					KXN = {
+						random_unit_leader = {
+							limit = {
+								OR = {
+									is_leading_volunteer_group = PREV.PREV.owner
+									is_leading_volunteer_group = PREV.PREV.controller
+								}
+							}
+							gain_xp = 250
+							supply_units = 180
+							if = {
+								limit = {
+									NOT = {
+										has_character_flag = KXN_State_Time_Leader_Completed_Flag
+									}
+								}
+								random_list = {
+									9 = {
+										modifier = {
+											add = -0.5
+											has_character_flag = {
+												flag = KXN_State_Time_Leader_Flag
+												value > 0
+											}
+										}
+										modifier = {
+											add = -0.5
+											has_character_flag = {
+												flag = KXN_State_Time_Leader_Flag
+												value > 1
+											}
+										}
+										modifier = {
+											add = -0.5
+											has_character_flag = {
+												flag = KXN_State_Time_Leader_Flag
+												value > 2
+											}
+										}
+										if = {
+											limit = {
+												NOT = {
+													has_character_flag = KXN_State_Time_Leader_Flag
+												}
+											}
+											set_character_flag = KXN_State_Time_Leader_Flag
+										}
+										else = {
+											modify_character_flag = {
+												flag = KXN_State_Time_Leader_Flag
+												value = 1
+											}
+										}
+									}
+									1 = {
+										modifier = {
+											add = 0.5
+											has_character_flag = {
+												flag = KXN_State_Time_Leader_Flag
+												value > 0
+											}
+										}
+										modifier = {
+											add = 0.5
+											has_character_flag = {
+												flag = KXN_State_Time_Leader_Flag
+												value > 1
+											}
+										}
+										modifier = {
+											add = 0.5
+											has_character_flag = {
+												flag = KXN_State_Time_Leader_Flag
+												value > 2
+											}
+										}
+										add_max_trait = 1
+										set_character_flag = KXN_State_Time_Leader_Completed_Flag
+									}
+								}
+							}
+						}
+					}
+					custom_effect_tooltip = KXN_State_Time_Button_3_Click_TT
+				}
+			}
+			KXN_State_Time_Button_2_click = {
+				if = {
+					limit = {
+						check_variable = { KXN_State_Time_Button_2_Frame < 2 }
+					}
+					set_variable = { KXN_State_Time_Button_2_Frame = 2 }
+					owner = {
+						give_resource_rights = { receiver = KXN state = PREV }
+						KXN = {
+							custom_effect_tooltip = KXN_State_Time_Button_2_Click_TT
+							hidden_effect = {
+								add_relation_modifier = {
+									target = PREV
+									modifier = KXN_Mercenary_Destination
+								}
+								add_to_variable = { KXN_State_Time_Completed_Var = 1 }
+								add_offsite_building = { type = industrial_complex level = 1 }
+								country_event = { id = lan_kir_utility.278 days = 365 }
+							}
+						}
+					}
+				}
+			}
+			KXN_State_Time_Button_3_click = {
+				if = {
+					limit = {
+						check_variable = { KXN_State_Time_Button_3_Frame < 2 }
+					}
+					set_variable = { KXN_State_Time_Button_3_Frame = 2 }
+					custom_effect_tooltip = KXN_PILLAGE_BUILDING_DAMAGE
+					if = {
+						limit = {
+							owner = {
+								has_volunteers_amount_from = {
+									tag = KXN
+									count > 0
+								}
+							}
+						}
+						THIS.owner = {
+							add_opinion_modifier = {
+								target = KXN
+								modifier = KXN_Ravaged_State
+							}
+						}
+					}
+					hidden_effect = {
+						damage_building = { type = infrastructure damage = 1.5 }
+						damage_building = { type = nuclear_reactor damage = 1.5 }
+						damage_building = { type = industrial_complex damage = 1.5 }
+						damage_building = { type = arms_factory damage = 1.5 }
+						damage_building = { type = dockyard damage = 1.5 }
+						damage_building = { type = fuel_silo damage = 1.5 }
+						damage_building = { type = synthetic_refinery damage = 1.5 }
+						clear_variable = KXN_State_Time_Var
+						clear_variable = KXN_State_Time_ProgBar_Frame
+						clear_variable = KXN_State_Time_Button_1_Frame
+						clear_variable = KXN_State_Time_Button_2_Frame
+						clear_variable = KXN_State_Time_Button_3_Frame
+						clear_variable = KXN_State_Time_Button_4_Frame
+						remove_from_array = { KXN.KXN_State_Time_Array = THIS }
+					}
+					custom_effect_tooltip = KXNSateAvarice_20_TT
+					if = {
+						limit = {
+							KXN = { has_country_flag = KXN_Lan_Kir_Needs_Enabled_Flag }
+						}
+						clear_variable = KXN.KXNAvariceUnsatedDays
+						clear_variable = KXN.KXNAvariceUnsatedDebuff
+						add_to_variable = { KXN.KXNAvariceSatedDays = 20 }
+					}
+					every_state_division = {
+						limit = {
+							OWNER = {	
+								tag = ROOT
+							}
+						}
+						add_divisional_commander_xp = 150
+					}
+					custom_effect_tooltip = KXN_State_Time_Button_3_Click_TT
+				}
+			}
+			KXN_State_Time_Button_4_click = {
+				if = {
+					limit = {
+						check_variable = { KXN_State_Time_Button_4_Frame < 2 }
+					}
+					set_variable = { KXN_State_Time_Button_4_Frame = 2 }
+					KXN = {
+						army_experience = 25
+						add_timed_idea = {
+							idea = KXN_Mercenary_Experience
+							days = 30
+						}
+					}
+					custom_effect_tooltip = KXN_State_Time_Button_4_Click_TT
+					damage_units = {
+						state = THIS
+						limit = { tag = ROOT }
+						org_damage = -0.45
+						str_damage = -0.25
+						ratio = yes
+						army = yes
+						navy = no
+					}
+				}
+			}
+		}
+
+		triggers = {
+			KXN_State_Time_Button_1_Glow_visible = {
+				NOT = { check_variable = { KXN_State_Time_Button_1_Frame = 2 } }
+				check_variable = {
+					var = KXN_State_Time_Var
+					value = 135
+					compare = greater_than_or_equals
+				}
+			}
+			KXN_State_Time_Button_2_Glow_visible = {
+				NOT = { check_variable = { KXN_State_Time_Button_2_Frame = 2 } }
+				check_variable = {
+					var = KXN_State_Time_Var
+					value = 180
+					compare = greater_than_or_equals
+				}
+			}
+			KXN_State_Time_Button_3_Glow_visible = {
+				NOT = { check_variable = { KXN_State_Time_Button_3_Frame = 2 } }
+				check_variable = {
+					var = KXN_State_Time_Var
+					value = 45
+					compare = greater_than_or_equals
+				}
+			}
+			KXN_State_Time_Button_4_Glow_visible = {
+				NOT = { check_variable = { KXN_State_Time_Button_4_Frame = 2 } }
+				check_variable = {
+					var = KXN_State_Time_Var
+					value = 90
+					compare = greater_than_or_equals
+				}
+			}
+			KXN_State_Time_Button_1_click_enabled = {
+				custom_trigger_tooltip = {
+					tooltip = KXN_State_Time_Button_1_Req_TT
+					check_variable = {
+						var = KXN_State_Time_Var
+						value = 135
+						compare = greater_than_or_equals
+					}
+				}
+			}
+			KXN_State_Time_Button_2_click_enabled = {
+				custom_trigger_tooltip = {
+					tooltip = KXN_State_Time_Button_2_Req_TT
+					check_variable = {
+						var = KXN_State_Time_Var
+						value = 180
+						compare = greater_than_or_equals
+					}
+				}
+			}
+			KXN_State_Time_Button_3_click_enabled = {
+				custom_trigger_tooltip = {
+					tooltip = KXN_State_Time_Button_3_Req_TT
+					check_variable = {
+						var = KXN_State_Time_Var
+						value = 45
+						compare = greater_than_or_equals
+					}
+				}
+			}
+			KXN_State_Time_Button_4_click_enabled = {
+				custom_trigger_tooltip = {
+					tooltip = KXN_State_Time_Button_4_Req_TT
+					check_variable = {
+						var = KXN_State_Time_Var
+						value = 90
+						compare = greater_than_or_equals
+					}
+				}
+			}
+		}
+
+		properties = {
+			KXN_State_Time_Button_1 = {
+				frame = KXN_State_Time_Button_1_Frame
+			}
+			KXN_State_Time_Button_2 = {
+				frame = KXN_State_Time_Button_2_Frame
+			}
+			KXN_State_Time_Button_3 = {
+				frame = KXN_State_Time_Button_3_Frame
+			}
+			KXN_State_Time_Button_4 = {
+				frame = KXN_State_Time_Button_4_Frame
+			}
+			KXN_State_Time_ProgBar = {
+				frame = KXN_State_Time_ProgBar_Frame
+			}
+		}
+	}
+	
+	KXN_Favoured_Subject_SGUI = {
+		### parent_window_name = "KXN_Puppet_SGUI_instance" ###
+		parent_window_name = "countrydecisionview"
+		dirty = KXN.KXN_SGUI_Dirty_Var
+		
+		window_name = "KXN_Favoured_Subject_Window"
+		
+		visible = {
+			ROOT = {
+				tag = KXN
+				is_ai = no
+				has_country_flag = KXN_Favoured_Subject_Open_Flag
+			}
+			NOT = {
+				has_global_flag = KXN_The_Shattering_Happened
+				has_global_flag = KXN_Quadripartition_Happened
+			}
+		}
+
+		dynamic_lists = {
+			KXN_Favoured_Subject_Grid = {
+				array = KXN.KXN_Subject_Sorted_Permanent_List
+				change_scope = yes
+				country_scope_entry_container = "[GetKXNFavouredSubjectEntry]"
+			}
+		}
+
+		properties = {
+			member_flag = {
+				image = "[This.GetFlag]"
+			}
+		}
+
+		triggers = {
+			glow_bg_visible = {
+				THIS = {
+					has_country_flag = KXN_Favoured_Subject_Flag
+				}
+			}
+			gold_frame_visible = {
+				THIS = {
+					has_country_flag = KXN_Favoured_Subject_Flag
+				}
+			}
+			member_flag_click_enabled = {
+				THIS = {
+					NOT = { has_country_flag = KXN_Satellite_State_Militarch_Assigned_Flag }
+				}
+			}
+		}
+
+		effects = {
+			member_flag_click = {
+				THIS = {
+					if = {
+						limit = {
+							has_country_flag = KXN_Favoured_Subject_Flag
+						}
+						KFS = {
+							capital_scope = {
+								KXN = {
+									goto_state = PREV
+								}
+							}
+						}
+					}
+					hidden_effect = {
+						every_other_country = {
+							limit = {
+								has_country_flag = KXN_Favoured_Subject_Flag
+							}
+							clr_country_flag = KXN_Favoured_Subject_Flag
+						}
+						set_country_flag = KXN_Favoured_Subject_Flag
+					}
+					if = {
+						limit = {
+							NOT = { has_idea = KXN_Most_Favoured_Subject_Idea }
+						}
+						add_timed_idea = {
+							idea = KXN_Most_Favoured_Subject_Idea
+							days = 365
+						}
+					}
+				}
+				KXN = { clr_country_flag = KXN_Favoured_Subject_Open_Flag }
+				add_to_variable = { KXN.KXN_SGUI_Dirty_Var = 1 }
+			}
+			return_button_click = {
+				KXN = { clr_country_flag = KXN_Favoured_Subject_Open_Flag }
 				add_to_variable = { KXN.KXN_SGUI_Dirty_Var = 1 }
 			}
 		}
