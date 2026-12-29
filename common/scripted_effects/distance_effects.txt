@@ -1,135 +1,71 @@
-@MAX_DISTANCE = 8000
-update_country_distances = {
-	if = {
-		limit = { has_global_flag = distance_debug_logs }
-		log = "Updating distances for [?THIS.GetTag]..."
-	}
-	every_country = {
-		if = {
-			limit = { has_global_flag = distance_debug_logs }
-			log = "  Comparing [?PREV.GetTag] to [?THIS.GetTag]..."
-		}
-		set_temp_variable = { current_minimum = @MAX_DISTANCE }
-		if = {
-			limit = { has_global_flag = distance_debug_logs }
-			log = "    Iterating over states belonging to [?PREV.GetName]..."
-		}
+# Distances (in map pixels) between the closest controlled states of two countries:
+#	A.closest_distance_to@B is the same as B.closest_distance_to@A
+#	A.closest_state_to@B is a state of A, B.closest_state_to@A is a state of B
+#
+# Distances of @MAX_DISTANCE or more are stored as @MAX_DISTANCE and are never recalculated, which saves most of the
+# work. Raise it if something has to check for a larger distance.
+@MAX_DISTANCE = 800
+
+# Country scope, PREV is the other country
+update_distance_to_PREV = {
+	set_temp_variable = { current_minimum = @MAX_DISTANCE }
+	set_temp_variable = { closest_state_a = 0 }
+	set_temp_variable = { closest_state_b = 0 }
+	for_each_scope_loop = {
+		array = PREV.controlled_states
 		for_each_scope_loop = {
 			array = PREV.controlled_states
-			set_temp_variable = { global.state_a = THIS }
+			set_temp_variable = { distance = distance_to@PREV }
 			if = {
-				limit = { has_global_flag = distance_debug_logs }
-				log = "    Iterating over states belonging to [?PREV.GetName]..."
-			}
-			for_each_scope_loop = {
-				array =	PREV.controlled_states
-				set_temp_variable = { global.state_b = THIS }
-				set_temp_variable = { distance = distance_to@PREV }
-				if = {
-					limit = { state = PREV }
-				}
-				else = {
-					if = {
-						limit = { has_global_flag = distance_debug_logs }
-						log = "    Distance between [?THIS.GetName] and [?PREV.GetName] = [?distance] ([?current_minimum])"
-					}
-					if = {
-						limit = {
-							check_variable = { distance < current_minimum }
-						}
-						if = {
-							limit = { has_global_flag = distance_debug_logs }
-							log = "    Updating minimum to [?distance]!"
-						}
-						set_temp_variable = { current_minimum = distance_to@PREV }
-						set_temp_variable = { closest_state_a = global.state_a }
-						set_temp_variable = { closest_state_b = global.state_b }
-					}
-				}
+				limit = { check_variable = { distance < current_minimum } }
+				set_temp_variable = { current_minimum = distance }
+				set_temp_variable = { closest_state_a = PREV }
+				set_temp_variable = { closest_state_b = THIS }
 			}
 		}
-		if = {
-			limit = { has_global_flag = distance_debug_logs }
-			log = "    Smallest distance between [?PREV.GetTag] and [?THIS.GetTag] found was [?current_minimum]."
-		}
-		set_variable = { closest_distance_to@PREV = current_minimum }
-		set_variable = { closest_state_to@PREV = closest_state_b }
-		set_variable = { PREV.closest_distance_to@THIS = current_minimum }
-		set_variable = { PREV.closest_state_to@THIS = closest_state_a }
 	}
+	set_variable = { closest_distance_to@PREV = current_minimum }
+	set_variable = { closest_state_to@PREV = closest_state_b }
+	set_variable = { PREV.closest_distance_to@THIS = current_minimum }
+	set_variable = { PREV.closest_state_to@THIS = closest_state_a }
 }
 
 update_all_country_distances = {
 	every_country = {
-		every_country = {
-			set_variable = { closest_distance_to@PREV = -1 }
+		every_other_country = {
+			limit = { NOT = { has_variable = closest_distance_to@PREV } }
+			update_distance_to_PREV = yes
 		}
 	}
-	every_country = {
-		if = {
-			limit = { has_global_flag = distance_debug_logs }
-			log = "Setting distances for [?THIS.GetTag]..."
+}
+
+# Only for on_state_control_changed. Country scope, PREV is the new controller, FROM the old one, FROM.FROM the state
+update_distance_to_gained_state_of_PREV = {
+	# New country
+	if = {
+		limit = { NOT = { has_variable = closest_distance_to@PREV } }
+		set_variable = { closest_distance_to@PREV = @MAX_DISTANCE }
+		set_variable = { PREV.closest_distance_to@THIS = @MAX_DISTANCE }
+	}
+	# The state belonged to FROM, so it can't be closer to this country than FROM was
+	if = {
+		limit = {
+			OR = {
+				check_variable = { FROM.closest_distance_to@THIS < closest_distance_to@PREV }
+				tag = FROM
+			}
 		}
-		every_country = {
+		set_temp_variable = { current_minimum = closest_distance_to@PREV }
+		for_each_scope_loop = {
+			array = controlled_states
+			set_temp_variable = { distance = distance_to@FROM.FROM }
 			if = {
-				limit = { has_global_flag = distance_debug_logs }
-				log = "  Comparing [?PREV.GetTag] to [?THIS.GetTag]..."
-			}
-			if = {
-				limit = { check_variable = { closest_distance_to@PREV > -1 } }
-				if = {
-					limit = { has_global_flag = distance_debug_logs }
-					log = "    [?PREV.GetTag] distance to [?THIS.GetTag] already calculated, skipping..."
-				}
-			}
-			else = {
-				set_temp_variable = { current_minimum = @MAX_DISTANCE }
-				if = {
-					limit = { has_global_flag = distance_debug_logs }
-					log = "    Iterating over states belonging to [?PREV.GetName]..."
-				}
-				for_each_scope_loop = {
-					array = PREV.controlled_states
-					set_temp_variable = { global.state_a = THIS }
-					if = {
-						limit = { has_global_flag = distance_debug_logs }
-						log = "    Iterating over states belonging to [?PREV.GetName]..."
-					}
-					for_each_scope_loop = {
-						array =	PREV.controlled_states
-						set_temp_variable = { global.state_b = THIS }
-						set_temp_variable = { distance = distance_to@PREV }
-						if = {
-							limit = { state = PREV }
-						}
-						else = {
-							if = {
-								limit = { has_global_flag = distance_debug_logs }
-								log = "    Distance between [?THIS.GetName] and [?PREV.GetName] = [?distance] ([?current_minimum])"
-							}
-							if = {
-								limit = {
-									check_variable = { distance < current_minimum }
-								}
-								if = {
-									limit = { has_global_flag = distance_debug_logs }
-									log = "    Updating minimum to [?distance]!"
-								}
-								set_temp_variable = { current_minimum = distance_to@PREV }
-								set_temp_variable = { closest_state_a = global.state_a }
-								set_temp_variable = { closest_state_b = global.state_b }
-							}
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = distance_debug_logs }
-					log = "    Smallest distance between [?PREV.GetTag] and [?THIS.GetTag] found was [?current_minimum]."
-				}
-				set_variable = { closest_distance_to@PREV = current_minimum }
-				set_variable = { closest_state_to@PREV = closest_state_b }
-				set_variable = { PREV.closest_distance_to@THIS = current_minimum }
-				set_variable = { PREV.closest_state_to@THIS = closest_state_a }
+				limit = { check_variable = { distance < current_minimum } }
+				set_temp_variable = { current_minimum = distance }
+				set_variable = { PREV.closest_distance_to@PREV.PREV = distance }
+				set_variable = { PREV.closest_state_to@PREV.PREV = THIS }
+				set_variable = { PREV.PREV.closest_distance_to@PREV = distance }
+				set_variable = { PREV.PREV.closest_state_to@PREV = FROM.FROM }
 			}
 		}
 	}
