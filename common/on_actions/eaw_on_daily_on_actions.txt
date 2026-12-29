@@ -245,19 +245,7 @@ on_actions = {
 							multiply = 100
 						}
 					}
-					if = {
-						limit = {
-							check_variable = {
-								var = MAN_dynamic_modifier_central_variable
-								value = 0.5
-								compare = less_than_or_equals
-							}
-						}
-						set_variable = { MAN_dynamic_modifier_central_variable_final = MAN_dynamic_modifier_central_variable }
-					}
-					else = {
-						set_variable = { MAN_dynamic_modifier_central_variable_final = 0.5 }
-					}
+					set_variable = { MAN_dynamic_modifier_central_variable_final = { value = 0 if = { limit = { value = MAN_dynamic_modifier_central_variable less_than_or_equals = 0.5 } add = MAN_dynamic_modifier_central_variable } else = { add = 0.5 } } }
 				}
 				if = {
 					limit = {
@@ -275,10 +263,12 @@ on_actions = {
 						has_completed_focus = CHN_post_war_5
 					}
 					### State Total (S) :  [ directly-controlled non-core states + (indirectly-controlled states / 2) ]
-					set_temp_variable = {
-						CHN_weekly_love_gain_state_var_TEMP = {
-							value = CHN.num_of_controlled_states
-							subtract = CHN.num_core_states
+					set_temp_variable = { CHN_weekly_love_gain_state_var_TEMP = 0 }
+					for_each_scope_loop = {
+						array = controlled_states
+						if = {
+							limit = { NOT = { is_core_of = PREV } }
+							add_to_temp_variable = { CHN_weekly_love_gain_state_var_TEMP = 1 }
 						}
 					}
 					set_variable = { CHN_directly_controlled_noncorestates_var = CHN_weekly_love_gain_state_var_TEMP }
@@ -316,11 +306,11 @@ on_actions = {
 					set_variable = { CHN_excess_battalions_cost = 0 }
 					if = {
 						limit = {
-							check_variable = { CHN_amount_of_allowed_battalions < CHN.num_battalions } ### if battalions exceed carrying capacity
+							check_variable = { CHN_amount_of_allowed_battalions < num_battalions } ### if battalions exceed carrying capacity
 						}
 						add_to_variable = { 
 							CHN_excess_battalions = { ### total amount of excess battalions
-								value = CHN.num_battalions
+								value = num_battalions
 								subtract = CHN_amount_of_allowed_battalions
 							}
 						}
@@ -357,14 +347,23 @@ on_actions = {
 					set_variable = { CHN_resistance_level_of_number_of_states_under_occupation_var = 0 }
 					for_each_scope_loop = {
 						array = controlled_states
-						add_to_variable = { PREV.CHN_number_of_states_under_occupation_var = 1 }
-						add_to_variable = { PREV.CHN_resistance_level_of_number_of_states_under_occupation_var = THIS.resistance }
+						if = {
+							limit = { NOT = { is_core_of = PREV } }
+							add_to_variable = { PREV.CHN_number_of_states_under_occupation_var = 1 }
+							add_to_variable = { PREV.CHN_resistance_level_of_number_of_states_under_occupation_var = THIS.resistance }
+						}
 					}
-					subtract_from_variable = { CHN_number_of_states_under_occupation_var = CHN.num_core_states }
 					set_variable = {
 						CHN_average_resistance_level_of_states_under_occupation_var = {
-							value = CHN_resistance_level_of_number_of_states_under_occupation_var 
-							divide = CHN_number_of_states_under_occupation_var
+							value = 0
+							if = { ## no occupied states means no resistance, and avoids dividing by zero ##
+								limit = {
+									value = CHN_number_of_states_under_occupation_var
+									greater_than = 0
+								}
+								add = CHN_resistance_level_of_number_of_states_under_occupation_var
+								divide = CHN_number_of_states_under_occupation_var
+							}
 						}
 					}
 					###
@@ -394,7 +393,7 @@ on_actions = {
 					}
 					set_variable = {
 						CHN_acquired_pony_slave_dynamic_modifier_var = {
-							value = CHN.core_compliance@EQS
+							value = core_compliance@EQS
 							divide = 1000
 						}
 					}
@@ -695,10 +694,10 @@ on_actions = {
 					limit = {
 						OR = {
 							any_enemy_country = {
-								OR = {
-									owns_state = 741
-									owns_state = 738
-									owns_state = 740
+								owns_any_state_of = {
+									741
+									738
+									740
 								}
 								surrender_progress > 0.14
 							}
@@ -711,10 +710,10 @@ on_actions = {
 					}
 					every_enemy_country = { 
 						limit = {
-							OR = {
-								owns_state = 741
-								owns_state = 738
-								owns_state = 740
+							owns_any_state_of = {
+								741
+								738
+								740
 							}
 						}
 						country_event = abyssinia.92
@@ -733,10 +732,10 @@ on_actions = {
 					}
 					random_enemy_country = { 
 						limit = {
-							OR = {
-								owns_state = 741
-								owns_state = 738
-								owns_state = 740
+							owns_any_state_of = {
+								741
+								738
+								740
 							}
 						}
 						country_event = abyssinia.94
