@@ -26,8 +26,10 @@ HIE_CTH_increase_state_level = {
 	else_if = {
 	    limit = {
 		    FROM = {
-				has_state_category = large_island
-			    has_state_category = rural  
+			    OR = {
+					has_state_category = large_island
+					has_state_category = rural  
+				}
 			}
 		}
 		set_state_category = town   
@@ -345,8 +347,8 @@ HIE_ASPJ_initiate_15day_cooldown = {
 				#ASPJ_cooldown_pct
 				value = 1
 				add = modifier@HIE_ASPJ_cooldown_speed_factor
-				round = yes
 			}
+			round = yes
 			add = 1
 		}
 	}
@@ -364,8 +366,8 @@ HIE_ASPJ_initiate_90day_cooldown = {
 				#ASPJ_cooldown_pct
 				value = 1
 				add = modifier@HIE_ASPJ_cooldown_speed_factor
-				round = yes
 			}
+			round = yes
 			add = 1
 		}
 	}
@@ -432,9 +434,7 @@ HIE_JRNL_calculate_odds_of_success = {
 		}
 	}
 	
-	add_to_variable = { HIE_JRNL_success_odds = HIE_JRNL_odds_invested }
-
-	clamp_variable = { var = HIE_JRNL_success_odds min = 0 max = 1 }
+	set_variable = { HIE_JRNL_success_odds = { value = HIE_JRNL_success_odds add = HIE_JRNL_odds_invested clamp = { min = 0 max = 1 } } }
 }
 
 HIE_JRNL_init_expedition = { # Expeditions are where you follow one path and cannot deviate from that until you find all the ingredients
@@ -464,10 +464,17 @@ HIE_JRNL_start_activity = { # Searches are places where you look for the ingredi
 		set_variable = { HIE_JRNL_ongoing_activity = HIE_JRNL_gr_selected }
 	}
 	
-	# Take into account modifiers for time taken # TODO: Uncomment when testing is finished.
-	#set_temp_variable = { temp_time_taken = 1 }
-	#add_to_temp_variable = { temp_time_taken = modifier@HIE_JRNL_expedition_speed_factor }
-	#multiply_variable = { HIE_JRNL_time_event_delay = temp_time_taken }
+	# Take into account modifiers for time taken (100% + modifier%), in whole days
+	set_variable = {
+		HIE_JRNL_time_event_delay = {
+			value = HIE_JRNL_time_event_delay
+			multiply = {
+				value = 1
+				add = modifier@HIE_JRNL_expedition_speed_factor
+			}
+			round = yes
+		}
+	}
 	
 	# Substract invested odds bonus from total pool
 	subtract_from_variable = { HIE_JRNL_total_odds_bank = HIE_JRNL_odds_invested }
