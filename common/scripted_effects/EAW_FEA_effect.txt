@@ -123,7 +123,7 @@ FEA_calculate_yearly_points = {
 		add_to_temp_variable = { FEA_yearly_reform = -2 }
 	}
 	if = {
-		limit = { has_country_flag = FEA_coalition_fell }
+		limit = { has_country_flag = FEA_points_halved }
 		multiply_temp_variable = { FEA_yearly_welfare = 0.5 }
 		multiply_temp_variable = { FEA_yearly_defence = 0.5 }
 		multiply_temp_variable = { FEA_yearly_reform = 0.5 }
@@ -173,37 +173,44 @@ FEA_refill_points = {
 }
 
 FEA_yearly_budget = {
-	clr_country_flag = FEA_coalition_fell
-	FEA_refill_points = yes
-	FEA_issue_demands = yes
-	country_event = { id = feathisia.20 }
 	if = {
-		limit = {
-			has_idea = GRI_grover_vi
-			has_character = STW_gabriela_eagleclaw
-			date > 1013.1.1
-		}
-		add_to_variable = { FEA_grover_years = 1 }
-		if = { limit = { check_variable = { FEA_grover_years = 1 } }
-			country_event = { id = feathisia.100 days = 30 random_days = 150 }
-		}
-		else_if = { limit = { check_variable = { FEA_grover_years = 2 } }
-			country_event = { id = feathisia.101 days = 30 random_days = 150 }
-		}
-		else_if = { limit = { check_variable = { FEA_grover_years = 3 } }
-			country_event = { id = feathisia.102 days = 30 random_days = 150 }
-		}
-		else_if = { limit = { check_variable = { FEA_grover_years = 4 } }
-			country_event = { id = feathisia.103 days = 30 random_days = 150 }
-		}
-		else_if = { limit = { check_variable = { FEA_grover_years = 5 } }
-			country_event = { id = feathisia.104 days = 30 random_days = 150 }
-		}
-		else_if = { limit = { check_variable = { FEA_grover_years = 6 } }
-			country_event = { id = feathisia.105 days = 30 random_days = 150 }
-		}
-		else_if = { limit = { check_variable = { FEA_grover_years = 7 } }
-			country_event = { id = feathisia.106 days = 30 random_days = 150 }
+		limit = { FEA_has_failed_demand = yes }
+		country_event = { id = feathisia.21 }
+	}
+	else = {
+		clr_country_flag = FEA_coalition_fell
+		clr_country_flag = FEA_points_halved
+		FEA_refill_points = yes
+		FEA_issue_demands = yes
+		country_event = { id = feathisia.20 }
+		if = {
+			limit = {
+				has_idea = GRI_grover_vi
+				has_character = STW_gabriela_eagleclaw
+				date > 1013.1.1
+			}
+			add_to_variable = { FEA_grover_years = 1 }
+			if = { limit = { check_variable = { FEA_grover_years = 1 } }
+				country_event = { id = feathisia.100 days = 30 random_days = 150 }
+			}
+			else_if = { limit = { check_variable = { FEA_grover_years = 2 } }
+				country_event = { id = feathisia.101 days = 30 random_days = 150 }
+			}
+			else_if = { limit = { check_variable = { FEA_grover_years = 3 } }
+				country_event = { id = feathisia.102 days = 30 random_days = 150 }
+			}
+			else_if = { limit = { check_variable = { FEA_grover_years = 4 } }
+				country_event = { id = feathisia.103 days = 30 random_days = 150 }
+			}
+			else_if = { limit = { check_variable = { FEA_grover_years = 5 } }
+				country_event = { id = feathisia.104 days = 30 random_days = 150 }
+			}
+			else_if = { limit = { check_variable = { FEA_grover_years = 6 } }
+				country_event = { id = feathisia.105 days = 30 random_days = 150 }
+			}
+			else_if = { limit = { check_variable = { FEA_grover_years = 7 } }
+				country_event = { id = feathisia.106 days = 30 random_days = 150 }
+			}
 		}
 	}
 }
@@ -230,6 +237,13 @@ FEA_issue_demands = {
 	set_temp_variable = { FEA_days_left = FEA_next_election }
 	subtract_from_temp_variable = { FEA_days_left = global.num_days }
 	if = {
+		limit = { check_variable = { FEA_days_left > 366 } }
+		clr_country_flag = FEA_election_year
+	}
+	else = {
+		set_country_flag = FEA_election_year
+	}
+	if = {
 		limit = {
 			is_ai = no
 			has_country_flag = FEA_herzland_crisis_pending
@@ -241,7 +255,7 @@ FEA_issue_demands = {
 	else_if = {
 		limit = {
 			is_ai = no
-			check_variable = { FEA_days_left > 400 }
+			NOT = { has_country_flag = FEA_election_year }
 		}
 		if = {
 			limit = {
@@ -1769,10 +1783,8 @@ FEA_PvdA_breaks_coalition = {
 				FEA_cabinet_governs = yes
 				FEA_PvdA_in_cabinet = yes
 			}
-			FEA_clear_crisis = yes
+			remove_mission = FEA_PvdA_demand_mission
 			set_country_flag = FEA_crisis_PvdA
-			FEA_cabinet_falls = yes
-			country_event = { id = feathisia.22 }
 		}
 	}
 }
@@ -1786,10 +1798,8 @@ FEA_LDP_breaks_coalition = {
 				FEA_cabinet_governs = yes
 				FEA_LDP_in_cabinet = yes
 			}
-			FEA_clear_crisis = yes
+			remove_mission = FEA_LDP_demand_mission
 			set_country_flag = FEA_crisis_LDP
-			FEA_cabinet_falls = yes
-			country_event = { id = feathisia.22 }
 		}
 	}
 }
@@ -1803,10 +1813,8 @@ FEA_FHP_breaks_coalition = {
 				FEA_cabinet_governs = yes
 				FEA_FHP_in_cabinet = yes
 			}
-			FEA_clear_crisis = yes
+			remove_mission = FEA_FHP_demand_mission
 			set_country_flag = FEA_crisis_FHP
-			FEA_cabinet_falls = yes
-			country_event = { id = feathisia.22 }
 		}
 	}
 }
@@ -1820,10 +1828,8 @@ FEA_CVP_breaks_coalition = {
 				FEA_cabinet_governs = yes
 				FEA_CVP_in_cabinet = yes
 			}
-			FEA_clear_crisis = yes
+			remove_mission = FEA_CVP_demand_mission
 			set_country_flag = FEA_crisis_CVP
-			FEA_cabinet_falls = yes
-			country_event = { id = feathisia.22 }
 		}
 	}
 }
@@ -1837,10 +1843,8 @@ FEA_VB_breaks_coalition = {
 				FEA_cabinet_governs = yes
 				FEA_VB_in_cabinet = yes
 			}
-			FEA_clear_crisis = yes
+			remove_mission = FEA_VB_demand_mission
 			set_country_flag = FEA_crisis_VB
-			FEA_cabinet_falls = yes
-			country_event = { id = feathisia.22 }
 		}
 	}
 }
@@ -1854,10 +1858,8 @@ FEA_TNB_breaks_coalition = {
 				FEA_cabinet_governs = yes
 				FEA_TNB_in_cabinet = yes
 			}
-			FEA_clear_crisis = yes
+			remove_mission = FEA_TNB_demand_mission
 			set_country_flag = FEA_crisis_TNB
-			FEA_cabinet_falls = yes
-			country_event = { id = feathisia.22 }
 		}
 	}
 }
@@ -1871,10 +1873,8 @@ FEA_FRP_breaks_coalition = {
 				FEA_cabinet_governs = yes
 				FEA_FRP_in_cabinet = yes
 			}
-			FEA_clear_crisis = yes
+			remove_mission = FEA_FRP_demand_mission
 			set_country_flag = FEA_crisis_FRP
-			FEA_cabinet_falls = yes
-			country_event = { id = feathisia.22 }
 		}
 	}
 }
@@ -2105,6 +2105,20 @@ FEA_form_cabinet = {
 	else = {
 		set_politics = { ruling_party = neutrality elections_allowed = no }
 	}
+	if = {
+		limit = {
+			has_cosmetic_tag = GRI_SUBJECT
+			is_subject = yes
+		}
+		set_cosmetic_tag = FEA_democratic_GRI_puppet
+	}
+	else_if = {
+		limit = {
+			is_subject = no
+			NOT = { has_cosmetic_tag = GRIF_EMPIRE_democratic }
+		}
+		set_cosmetic_tag = FEA_democratic
+	}
 	clr_country_flag = FEA_caretaker
 	set_country_flag = FEA_cabinet_sitting
 	FEA_appoint_ministers = yes
@@ -2146,6 +2160,7 @@ FEA_form_cabinet = {
 FEA_cabinet_falls = {
 	set_country_flag = FEA_caretaker
 	set_country_flag = FEA_coalition_fell
+	clr_country_flag = FEA_points_halved
 	set_variable = { FEA_welfare = 0 }
 	set_variable = { FEA_defence = 0 }
 	set_variable = { FEA_reform = 0 }
@@ -2170,6 +2185,7 @@ FEA_hold_election = {
 	if = {
 		limit = { NOT = { has_country_flag = FEA_caretaker } }
 		clr_country_flag = FEA_coalition_fell
+		clr_country_flag = FEA_points_halved
 	}
 	FEA_clear_crisis = yes
 	FEA_remove_demands = yes
