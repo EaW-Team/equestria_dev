@@ -104,12 +104,11 @@ VertexShader =
 			// Apply the rotation
 			const float pi = 3.141592;
 			float rad = 2*pi*CurrentState;
-			float4x4 rot_matrix = float4x4(cos(rad), -sin(rad), 0, 0,
-										   sin(rad),  cos(rad), 0, 0,
-										   0,         0,        1, 0,
-										   0,         0,        0, 1);
-
-			float4 rot_position = mul(rot_matrix, v.vPosition - rotation_pivot);
+			float4 pivot_position = v.vPosition - rotation_pivot;
+			float4 rot_position   = float4(cos(rad)*pivot_position.x - sin(rad)*pivot_position.y,
+										   sin(rad)*pivot_position.x + cos(rad)*pivot_position.y,
+										   pivot_position.z,
+										   pivot_position.w);
 
 		   	Out.vPosition  = mul(WorldViewProjectionMatrix, rot_position + rotation_pivot);
 			Out.vTexCoord0 = float2(v.vTexCoord.x, -v.vTexCoord.y);
