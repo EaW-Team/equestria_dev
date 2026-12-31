@@ -79,6 +79,7 @@ Try to keep this reasonably up-to-date, please.
 - `build_army`
 - `build_building`
 - `build_ship`
+- `building_level_target`
 - `building_target`
 - `convoy_efficiency_to_cancel_trades`
 - `dockyard_to_military_factory_ratio`
@@ -458,6 +459,18 @@ ai_strategy = {
 	# If the specified building is already being constructed in the target location (or anywhere if no target is specified), then the strategy will be ignored.
 
 	value = 200  # AI weight, used for weighted random selection of what to build. The AI gathers all build_building strategies (including the ones created dynamically) with non-zero values, and selects one of them.
+}
+```
+
+### `building_level_target`
+Makes the AI build the specified building in one location until it reaches at least this level. All missing levels are queued at once in one construction line, and these are queued before any other construction
+Values of several active strategies with the same building and target are added together.
+```
+ai_strategy = {
+	type = building_level_target
+	id = infrastructure
+	target = 64  # State ID for state buildings, province ID for provincial buildings
+	value = 5    # Build until infrastructure in state 64 is at least level 5
 }
 ```
 
