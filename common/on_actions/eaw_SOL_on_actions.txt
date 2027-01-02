@@ -4,4 +4,186 @@ on_actions = {
 			SOL = { save_global_event_target_as = solar_empire }
 		}
 	}
+
+	on_declare_war = {
+		effect = {
+			if = {
+				limit = { #Will have to determine what nations can go in on EQC and then limit it further
+					EQS = {
+						is_EQS_SOL = yes
+					}
+					FROM = {
+						tag = EQC
+						if = {
+							limit = {
+								is_subject = yes
+							}
+							is_subject_of = EQS
+						}
+					}
+					ROOT = {
+						is_griffon_continent_griffon_country = yes
+					}
+					NOT = { has_global_flag = SOL_EQC_griffonian_war }
+				}
+				set_global_flag = SOL_EQC_griffonian_war
+				if = {
+					limit = {
+						EQC = {
+							NOT = { is_subject_of = EQS }
+						}
+					}
+					EQS = {
+						country_event = {
+							id = solarempirediplomacy.1
+							days = 3
+						}
+					}
+				}
+				else_if = {
+					limit = {
+						EQC = {
+							is_subject_of = ROOT
+						}
+					}
+					EQS = {
+						set_country_flag = SOL_another_colony_needs_our_help
+						mark_focus_tree_layout_dirty = yes
+					}
+				}
+				ROOT = {
+					save_global_event_target_as = EQC_war_aggressor
+					set_country_flag = EQC_aggressor #For if SOL decides to not warn them
+				}
+			}
+		}
+	}
+
+	on_monthly_EQS = { #May be changed to daily or weekly, but presume monthly for now
+		effect = {
+			if = {
+				limit = {
+					#is_EQS_SOL = yes
+					has_country_flag = SOL_EU4_mode_activate #Flag to start getting prisoners/labourers (if deemed later prisoners is too iffy) for great works
+				}
+				for_each_scope_loop = {
+					array = EQS.owned_controlled_states
+					if = {
+						limit = { has_dynamic_modifier = { modifier = SOL_state_prison_state_mod } } #This will be limited to pastoral through megalopolis states. No enclaves, islands, wastelands, etc.
+						if = {
+							limit = { has_state_category = pastoral }
+							add_to_temp_variable = { EQS.SOL_pastoral_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = small_island }
+							add_to_temp_variable = { EQS.SOL_small_island_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = rural }
+							add_to_temp_variable = { EQS.SOL_rural_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = large_island }
+							add_to_temp_variable = { EQS.SOL_large_island_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = town }
+							add_to_temp_variable = { EQS.SOL_town_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = large_town }
+							add_to_temp_variable = { EQS.SOL_large_town_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = city }
+							add_to_temp_variable = { EQS.SOL_city_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = large_city }
+							add_to_temp_variable = { EQS.SOL_large_city_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = metropolis }
+							add_to_temp_variable = { EQS.SOL_metropolis_prisons = 1 }
+						}
+						else_if = {
+							limit = { has_state_category = megalopolis }
+							add_to_temp_variable = { EQS.SOL_megalopolis_prisons = 1 }
+						}
+					}
+				}
+				set_temp_variable = {
+					EQS.SOL_pastoral_prisons = { value = EQS.SOL_pastoral_prisons multiply = 100 }
+				}
+				set_temp_variable = {
+					EQS.SOL_small_island_prisons = { value = EQS.SOL_small_island_prisons multiply = 100 }
+				}
+				set_temp_variable = {
+					EQS.SOL_rural_prisons = { value = EQS.SOL_rural_prisons multiply = 200 }
+				}
+				set_temp_variable = {
+					EQS.SOL_large_island_prisons = { value = EQS.SOL_large_island_prisons multiply = 300 }
+				}
+				set_temp_variable = {
+					EQS.SOL_town_prisons = { value = EQS.SOL_town_prisons multiply = 400 }
+				}
+				set_temp_variable = {
+					EQS.SOL_large_town_prisons = { value = EQS.SOL_large_town_prisons multiply = 500 }
+				}
+				set_temp_variable = {
+					EQS.SOL_city_prisons = { value = EQS.SOL_city_prisons multiply = 600 }
+				}
+				set_temp_variable = {
+					EQS.SOL_large_city_prisons = { value = EQS.SOL_large_city_prisons multiply = 800 }
+				}
+				set_temp_variable = {
+					EQS.SOL_metropolis_prisons = { value = EQS.SOL_megalopolis_prisons multiply = 1000 }
+				}
+				set_temp_variable = {
+					EQS.SOL_megalopolis_prisons = { value = EQS.SOL_megalopolis_prisons multiply = 1200 }
+				}
+				set_variable = {
+					EQS.SOL_current_prisoner_count = {
+						value = var:EQS.SOL_current_prisoner_count
+						add = var:EQS.SOL_pastoral_prisons
+						add = var:EQS.SOL_small_island_prisons
+						add = var:EQS.SOL_rural_prisons
+						add = var:EQS.SOL_large_city_prisons
+						add = var:EQS.SOL_town_prisons
+						add = var:EQS.SOL_large_town_prisons
+						add = var:EQS.SOL_city_prisons
+						add = var:EQS.SOL_large_city_prisons
+						add = var:EQS.SOL_metropolis_prisons
+						add = var:EQS.SOL_megalopolis_prisons
+						multiply = var:EQS.SOL_prisoner_gain_multiplier
+					}
+				}
+				log = "Current count of prisoners pre-clamp: [?EQS.SOL_current_prisoner_count]"
+				set_variable = {
+					EQS.SOL_max_prisoner_count = {
+						value = 0
+						add = var:EQS.SOL_pastoral_prisons
+						add = var:EQS.SOL_small_island_prisons
+						add = var:EQS.SOL_rural_prisons
+						add = var:EQS.SOL_large_island_prisons
+						add = var:EQS.SOL_town_prisons
+						add = var:EQS.SOL_large_town_prisons
+						add = var:EQS.SOL_city_prisons
+						add = var:EQS.SOL_large_city_prisons
+						add = var:EQS.SOL_metropolis_prisons
+						add = var:EQS.SOL_megalopolis_prisons
+						multiply = var:EQS.SOL_prisoner_gain_multiplier
+						multiply = 12 #1 year of prisoners/labourers
+					}
+				}
+				log = "Max count of prisoners: [?EQS.SOL_max_prisoner_count]"
+				clamp_variable = {
+					var = EQS.SOL_current_prisoner_count
+					min = 0
+					max = EQS.SOL_max_prisoner_count
+				}
+				log = "Current count of prisoners post-clamp: [?EQS.SOL_current_prisoner_count]"
+			}
+		}
+	}
 }
